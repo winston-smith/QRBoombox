@@ -16,7 +16,7 @@ import 'package:qr_jukebox/screens/scanner_page.dart';
 
 
 class PlayerPage extends StatefulWidget {
-  final ({String host, List<String> folders, String trackId}) parsed;
+  final ParsedTrackUrl parsed;
   final String mediaRoot;
   final SharedPreferences prefs;
   final TrackFileFinder trackFileFinder;
@@ -156,22 +156,25 @@ class _PlayerPageState extends State<PlayerPage> {
     );
     if (result != null && mounted) {
       final parsed = parseUrl(result);
-      if (parsed == null) {
+
+      if (parsed is! ParsedTrack) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Invalid URL format')),
         );
         return;
       }
+
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
           builder: (_) => PlayerPage(
-            parsed: parsed,
+            parsed: parsed.data,
             mediaRoot: widget.mediaRoot,
             prefs: widget.prefs,
           ),
         ),
       );
+
     }
   }
 
