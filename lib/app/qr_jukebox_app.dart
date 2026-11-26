@@ -1,11 +1,22 @@
 import 'package:dynamic_color/dynamic_color.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:qr_jukebox/domain/repositories/installed_pack_repository.dart';
+import 'package:qr_jukebox/domain/repositories/media_source_repository.dart';
+import 'package:qr_jukebox/domain/services/pack_storage.dart';
+import 'package:qr_jukebox/infrastructure/default_installed_pack_repository.dart';
+import 'package:qr_jukebox/infrastructure/default_media_source_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:qr_jukebox/screens/home_page.dart';
 
 class QRJukeboxApp extends StatefulWidget {
   final SharedPreferences prefs;
-  const QRJukeboxApp({super.key, required this.prefs});
+  final PackStorage packStorage;
+
+  const QRJukeboxApp({
+    super.key,
+    required this.prefs,
+    required this.packStorage,
+  });
 
   static QRJukeboxAppState? of(BuildContext context) =>
       context.findAncestorStateOfType<QRJukeboxAppState>();
@@ -15,7 +26,37 @@ class QRJukeboxApp extends StatefulWidget {
 }
 
 class QRJukeboxAppState extends State<QRJukeboxApp> {
+  late final MediaSourceRepository _mediaSourceRepository;
+  late final InstalledPackRepository _installedPackRepository;
+  bool _dependenciesReady = false;
+
   static const _defaultSeedColor = Color(0xFF6750A4);
+
+  @override
+  void initState() {
+    super.initState();
+
+    _initializeDependencies();
+  }
+
+  Future<void> _initializeDependencies() async {
+    _mediaSourceRepository = DefaultMediaSourceRepository(
+      prefs: widget.prefs,
+    );
+
+    final packsDirectory = await widget.packStorage.getPacksDirectory();
+    if (!mounted) {
+      return;
+    }
+
+    _installedPackRepository = DefaultInstalledPackRepository(
+      packsDirectory: packsDirectory,
+    );
+
+    setState(() {
+      _dependenciesReady = true;
+    });
+  }
 
   void reloadTheme() {
     setState(() {});
@@ -57,6 +98,14 @@ class QRJukeboxAppState extends State<QRJukeboxApp> {
 
   @override
   Widget build(BuildContext context) {
+    if (!_dependenciesReady) {
+      return const MaterialApp(
+        home: Scaffold(
+          body: Center(child: CircularProgressIndicator()),
+        ),
+      );
+    }
+
     final themeModeStr = widget.prefs.getString('themeMode') ?? 'system';
     final ThemeMode themeMode;
     switch (themeModeStr) {
@@ -116,7 +165,11 @@ class QRJukeboxAppState extends State<QRJukeboxApp> {
             useMaterial3: true,
           ),
           themeMode: themeMode,
-          home: HomePage(prefs: widget.prefs),
+          home: HomePage(
+            prefs: widget.prefs,
+            mediaSourceRepository: _mediaSourceRepository,
+            installedPackRepository: _installedPackRepository,
+          ),
         );
       },
     );
