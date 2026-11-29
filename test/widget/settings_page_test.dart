@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:qr_jukebox/screens/settings_page.dart';
+import 'package:qr_boombox/screens/settings_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../fakes/fake_media_source_repository.dart';

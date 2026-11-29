@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:audioplayers/audioplayers.dart';
-import 'package:qr_jukebox/services/audio_playback_service.dart';
+import 'package:qr_boombox/services/audio_playback_service.dart';
 
 typedef AudioPlayerFactory = AudioPlayer Function();
 

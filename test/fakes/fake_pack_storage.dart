@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:qr_jukebox/domain/services/pack_storage.dart';
+import 'package:qr_boombox/domain/services/pack_storage.dart';
 
 class FakePackStorage implements PackStorage {
   final Completer<Directory> completer = Completer<Directory>();

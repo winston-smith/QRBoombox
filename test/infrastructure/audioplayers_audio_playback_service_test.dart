@@ -4,7 +4,7 @@ import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
-import 'package:qr_jukebox/infrastructure/audioplayers_audio_playback_service.dart';
+import 'package:qr_boombox/infrastructure/audioplayers_audio_playback_service.dart';
 
 class MockAudioPlayer extends Mock implements AudioPlayer {}
 

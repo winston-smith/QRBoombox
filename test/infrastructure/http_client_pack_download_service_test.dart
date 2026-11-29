@@ -2,7 +2,7 @@ import 'dart:io';
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:qr_jukebox/infrastructure/http_client_pack_download_service.dart';
+import 'package:qr_boombox/infrastructure/http_client_pack_download_service.dart';
 
 void main() {
   late Directory downloadDirectory;

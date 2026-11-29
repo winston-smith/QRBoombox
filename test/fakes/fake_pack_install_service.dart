@@ -1,5 +1,5 @@
-import 'package:qr_jukebox/domain/entities/installed_pack.dart';
-import 'package:qr_jukebox/services/pack_install_service.dart';
+import 'package:qr_boombox/domain/entities/installed_pack.dart';
+import 'package:qr_boombox/services/pack_install_service.dart';
 
 class FakePackInstallService implements PackInstallService {
   int installCalls = 0;

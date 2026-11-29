@@ -3,8 +3,8 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
-import 'package:qr_jukebox/infrastructure/default_installed_pack_repository.dart';
-import 'package:qr_jukebox/infrastructure/pack_metadata.dart';
+import 'package:qr_boombox/infrastructure/default_installed_pack_repository.dart';
+import 'package:qr_boombox/infrastructure/pack_metadata.dart';
 
 void main() {
   late Directory tempDirectory;

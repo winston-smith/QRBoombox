@@ -1,6 +1,6 @@
-import 'package:qr_jukebox/domain/entities/media_source.dart';
-import 'package:qr_jukebox/domain/repositories/installed_pack_repository.dart';
-import 'package:qr_jukebox/domain/repositories/media_source_repository.dart';
+import 'package:qr_boombox/domain/entities/media_source.dart';
+import 'package:qr_boombox/domain/repositories/installed_pack_repository.dart';
+import 'package:qr_boombox/domain/repositories/media_source_repository.dart';
 
 class RemoveInstalledPackUseCase {
   final InstalledPackRepository installedPackRepository;

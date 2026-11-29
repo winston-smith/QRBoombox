@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:qr_jukebox/services/audio_playback_service.dart';
+import 'package:qr_boombox/services/audio_playback_service.dart';
 
 class FakeAudioPlaybackService implements AudioPlaybackService {
   final StreamController<bool> _playingController =

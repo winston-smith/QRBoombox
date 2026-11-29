@@ -1,13 +1,13 @@
 import 'package:audioplayers/audioplayers.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:qr_jukebox/infrastructure/audioplayers_audio_playback_service.dart';
-import 'package:qr_jukebox/infrastructure/default_pack_storage.dart';
+import 'package:qr_boombox/infrastructure/audioplayers_audio_playback_service.dart';
+import 'package:qr_boombox/infrastructure/default_pack_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 import 'app/qr_jukebox_app.dart';
-import 'package:qr_jukebox/services/app_version.dart';
+import 'package:qr_boombox/services/app_version.dart';
 
 // ─── Entry Point ───────────────────────────────────────────────────────────
 

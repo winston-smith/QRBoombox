@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:qr_jukebox/widgets/player_error_view.dart';
+import 'package:qr_boombox/widgets/player_error_view.dart';
 
 void main() {
   testWidgets('displays correctly', (tester) async {

@@ -1,16 +1,16 @@
 import 'dart:async';
 import 'dart:io';
 import 'package:material_ui/material_ui.dart';
-import 'package:qr_jukebox/services/audio_playback_service.dart';
-import 'package:qr_jukebox/widgets/track_card.dart';
+import 'package:qr_boombox/services/audio_playback_service.dart';
+import 'package:qr_boombox/widgets/track_card.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:audio_metadata_reader/audio_metadata_reader.dart';
-import 'package:qr_jukebox/services/track_finder.dart';
-import 'package:qr_jukebox/widgets/player_error_view.dart';
-import 'package:qr_jukebox/utils/formatting.dart';
-import 'package:qr_jukebox/utils/url_parser.dart';
-import 'package:qr_jukebox/screens/scanner_page.dart';
+import 'package:qr_boombox/services/track_finder.dart';
+import 'package:qr_boombox/widgets/player_error_view.dart';
+import 'package:qr_boombox/utils/formatting.dart';
+import 'package:qr_boombox/utils/url_parser.dart';
+import 'package:qr_boombox/screens/scanner_page.dart';
 
 typedef ScannerBuilder = Widget Function();
 

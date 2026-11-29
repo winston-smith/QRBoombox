@@ -1,12 +1,12 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:qr_jukebox/config/app_config.dart';
-import 'package:qr_jukebox/domain/repositories/media_source_repository.dart';
+import 'package:qr_boombox/config/app_config.dart';
+import 'package:qr_boombox/domain/repositories/media_source_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
-import 'package:qr_jukebox/app/qr_jukebox_app.dart';
-import 'package:qr_jukebox/services/app_version.dart';
+import 'package:qr_boombox/app/qr_jukebox_app.dart';
+import 'package:qr_boombox/services/app_version.dart';
 
 class SettingsPage extends StatefulWidget {
   final SharedPreferences prefs;

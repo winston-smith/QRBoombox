@@ -1,9 +1,9 @@
-import 'package:qr_jukebox/domain/entities/installed_pack.dart';
-import 'package:qr_jukebox/domain/entities/media_source.dart';
-import 'package:qr_jukebox/domain/repositories/installed_pack_repository.dart';
-import 'package:qr_jukebox/domain/repositories/media_source_repository.dart';
-import 'package:qr_jukebox/services/pack_install_service.dart';
-import 'package:qr_jukebox/utils/url_parser.dart';
+import 'package:qr_boombox/domain/entities/installed_pack.dart';
+import 'package:qr_boombox/domain/entities/media_source.dart';
+import 'package:qr_boombox/domain/repositories/installed_pack_repository.dart';
+import 'package:qr_boombox/domain/repositories/media_source_repository.dart';
+import 'package:qr_boombox/services/pack_install_service.dart';
+import 'package:qr_boombox/utils/url_parser.dart';
 
 class ActivatePackUseCase {
   final InstalledPackRepository installedPackRepository;
