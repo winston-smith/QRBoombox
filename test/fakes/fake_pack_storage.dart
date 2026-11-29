@@ -11,4 +11,3 @@ class FakePackStorage implements PackStorage {
     return completer.future;
   }
 }
-

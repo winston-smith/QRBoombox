@@ -5,8 +5,7 @@ import 'package:path/path.dart' as p;
 import 'package:qr_jukebox/domain/entities/installed_pack.dart';
 import 'package:qr_jukebox/domain/repositories/installed_pack_repository.dart';
 
-class DefaultInstalledPackRepository
-    implements InstalledPackRepository {
+class DefaultInstalledPackRepository implements InstalledPackRepository {
   final Directory packsDirectory;
 
   DefaultInstalledPackRepository({
@@ -78,8 +77,8 @@ class DefaultInstalledPackRepository
     }
 
     try {
-      final json = jsonDecode(await metadataFile.readAsString())
-          as Map<String, dynamic>;
+      final json =
+          jsonDecode(await metadataFile.readAsString()) as Map<String, dynamic>;
 
       return InstalledPack(
         id: json['id'] as String,

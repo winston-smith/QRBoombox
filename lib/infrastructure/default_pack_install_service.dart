@@ -10,7 +10,6 @@ import 'package:qr_jukebox/services/pack_download_service.dart';
 import 'package:qr_jukebox/services/pack_install_service.dart';
 import 'package:qr_jukebox/infrastructure/pack_metadata.dart';
 
-
 class DefaultPackInstallService implements PackInstallService {
   final PackDownloadService downloadService;
   final Directory packsDirectory;
@@ -122,9 +121,8 @@ class DefaultPackInstallService implements PackInstallService {
     final bytes = await archiveFile.readAsBytes();
     final digest = sha256.convert(bytes);
 
-    final checksum = base64Url
-        .encode(digest.bytes.sublist(0, 16))
-        .replaceAll('=', '');
+    final checksum =
+        base64Url.encode(digest.bytes.sublist(0, 16)).replaceAll('=', '');
 
     if (checksum != expectedChecksum) {
       throw FormatException('Pack checksum mismatch');
@@ -161,8 +159,7 @@ class DefaultPackInstallService implements PackInstallService {
 
         // ZIP-Einträge verwenden / als Pfadtrenner.
         // Backslashes und NUL-Bytes lehnen wir ebenfalls ab.
-        if (entry.name.contains('\\') ||
-            entry.name.contains('\u0000')) {
+        if (entry.name.contains('\\') || entry.name.contains('\u0000')) {
           throw FormatException(
             'Invalid path in pack archive: ${entry.name}',
           );

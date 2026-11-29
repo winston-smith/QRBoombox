@@ -167,8 +167,7 @@ void main() {
 
     test('rejects a file larger than maxFileSize', () async {
       await writeZip(
-        Archive()
-          ..addFile(ArchiveFile.string('large.txt', '123456789')),
+        Archive()..addFile(ArchiveFile.string('large.txt', '123456789')),
       );
 
       service = DefaultPackInstallService(
@@ -208,8 +207,7 @@ void main() {
 
     test('rejects paths escaping the destination directory', () async {
       await writeZip(
-        Archive()
-          ..addFile(ArchiveFile.string('../outside.txt', 'not allowed')),
+        Archive()..addFile(ArchiveFile.string('../outside.txt', 'not allowed')),
       );
 
       await expectLater(
@@ -223,8 +221,7 @@ void main() {
 
     test('rejects symbolic links', () async {
       await writeZip(
-        Archive()
-          ..addFile(ArchiveFile.symlink('link', '../outside.txt')),
+        Archive()..addFile(ArchiveFile.symlink('link', '../outside.txt')),
       );
 
       await expectLater(
@@ -299,9 +296,7 @@ class FakePackDownloadService implements PackDownloadService {
 
 String checksumFor(List<int> bytes) {
   final digest = sha256.convert(bytes);
-  return base64Url
-      .encode(digest.bytes.sublist(0, 16))
-      .replaceAll('=', '');
+  return base64Url.encode(digest.bytes.sublist(0, 16)).replaceAll('=', '');
 }
 
 Future<List<Directory>> _stagingDirectories(Directory packsDirectory) async {

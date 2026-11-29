@@ -52,7 +52,7 @@ Future<File?> findTrackFile({
   await for (final entity in currentDir!.list()) {
     if (entity is! File) continue;
     final ext = path.extension(entity.path).toLowerCase();
-    if (!['.mp3', '.m4a', '.wav', '.flac'].contains(ext)) continue;
+    if (!['.mp3', '.m4a', '.ogg', '.wav', '.flac'].contains(ext)) continue;
 
     final name = path.basenameWithoutExtension(entity.path).toLowerCase();
     if (name == trackId.toLowerCase() || name.startsWith('${trackId.toLowerCase()}_')) {

@@ -8,6 +8,8 @@ typedef ParsedTrackUrl = ({
 typedef ParsedPackUrl = ({
   Uri url,
   String id,
+  String expectedChecksum,
+  String password,
 });
 
 sealed class ParsedUrl {}
@@ -26,8 +28,7 @@ class ParsedPack extends ParsedUrl {
 
 ParsedUrl? parseUrl(String raw) {
   try {
-    final hasScheme = RegExp(r'^[a-z][a-zA-Z0-9+.-]*://')
-        .hasMatch(raw);
+    final hasScheme = RegExp(r'^[a-z][a-zA-Z0-9+.-]*://').hasMatch(raw);
 
     final uri = Uri.parse(
       hasScheme ? raw : 'https://$raw',
@@ -36,7 +37,16 @@ ParsedUrl? parseUrl(String raw) {
     // Pack URL
     if (uri.scheme == 'qrjukebox' && uri.host == 'pack') {
       final packUrlString = uri.queryParameters['url'];
-      if (packUrlString == null) return null;
+      final expectedChecksum = uri.queryParameters['checksum'];
+      final password = uri.queryParameters['pw'];
+
+      if (packUrlString == null ||
+          expectedChecksum == null ||
+          password == null ||
+          expectedChecksum.isEmpty ||
+          password.isEmpty) {
+        return null;
+      }
 
       final packUrl = Uri.parse(packUrlString);
 
@@ -55,14 +65,14 @@ ParsedUrl? parseUrl(String raw) {
       return ParsedPack((
         url: packUrl,
         id: id,
+        expectedChecksum: expectedChecksum,
+        password: password,
       ));
     }
 
     // Track URL
     if (uri.scheme == 'http' || uri.scheme == 'https') {
-      final segs = uri.pathSegments
-          .where((s) => s.isNotEmpty)
-          .toList();
+      final segs = uri.pathSegments.where((s) => s.isNotEmpty).toList();
 
       if (uri.host.isNotEmpty && segs.length >= 2) {
         return ParsedTrack((
