@@ -51,6 +51,12 @@ class DefaultMediaSourceRepository implements MediaSourceRepository {
     await prefs.setString(_typeKey, type);
   }
 
+  @override
+  Future<void> deactivate() async {
+    await prefs.remove(_typeKey);
+    await prefs.remove(_valueKey);
+  }
+
   Future<MediaSource?> _migrateLegacyPreference() async {
     final legacyPath = prefs.getString(_legacyPathKey);
 

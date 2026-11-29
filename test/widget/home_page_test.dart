@@ -1,15 +1,24 @@
-import 'dart:io';
-
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:qr_jukebox/app/qr_jukebox_app.dart';
+import 'package:qr_jukebox/application/use_cases/activate_pack_use_case.dart';
+import 'package:qr_jukebox/domain/entities/media_source.dart';
 import 'package:qr_jukebox/screens/home_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../fakes/fake_audio_playback_service.dart';
 import '../fakes/fake_installed_pack_repository.dart';
 import '../fakes/fake_media_source_repository.dart';
-import '../fakes/fake_pack_storage.dart';
+import '../fakes/fake_pack_install_service.dart';
+
+Widget createAudioSourcesPage({
+  required Future<void> Function() onScanAudiopack,
+}) {
+  return const Scaffold(
+    body: Center(
+      child: Text('Audio Sources Test Page'),
+    ),
+  );
+}
 
 void main() {
   group('Home Page', () {
@@ -20,101 +29,142 @@ void main() {
     });
 
     group('UI', () {
-      testWidgets('displays correctly with empty settings', (tester) async {
+      testWidgets('displays correctly with no active audio source',
+          (tester) async {
+        final mediaSourceRepository = FakeMediaSourceRepository();
+        final installedPackRepository = FakeInstalledPackRepository();
+        final packInstallService = FakePackInstallService();
+
+        final activatePackUseCase = ActivatePackUseCase(
+          installedPackRepository: installedPackRepository,
+          packInstallService: packInstallService,
+          mediaSourceRepository: mediaSourceRepository,
+        );
+
         await pumpMyWidget(
-            tester,
-            HomePage(
-              prefs: prefs,
-              audioPlaybackService: FakeAudioPlaybackService(),
-              mediaSourceRepository: FakeMediaSourceRepository(),
-              installedPackRepository: FakeInstalledPackRepository(),
-            ));
+          tester,
+          HomePage(
+            prefs: prefs,
+            audioPlaybackService: FakeAudioPlaybackService(),
+            mediaSourceRepository: mediaSourceRepository,
+            installedPackRepository: installedPackRepository,
+            activatePackUseCase: activatePackUseCase,
+            createAudioSourcesPage: createAudioSourcesPage,
+          ),
+        );
 
-        // find app title in AppBar
-        final appBar = find.byType(AppBar);
-        expect(appBar, findsOneWidget);
+        await tester.pumpAndSettle();
+
+        // App bar
         expect(
-          find.descendant(of: appBar, matching: find.text('QR Jukebox')),
+          find.descendant(
+            of: find.byType(AppBar),
+            matching: find.text('QR Jukebox'),
+          ),
           findsOneWidget,
         );
 
-        // Settings button
         expect(find.byKey(const Key('settingsButton')), findsOneWidget);
-
-        // Main branding
+        // No active audio source
         expect(
-          find.image(const AssetImage('assets/branding/app_icon_inapp.png')),
+          find.text('No media source configured'),
           findsOneWidget,
         );
+
         // Main actions
         expect(find.byKey(const Key('scanQRButton')), findsOneWidget);
         expect(find.byKey(const Key('enterURLButton')), findsOneWidget);
-
-        // Media folder is not configured
-        expect(find.text('No media folder configured'), findsOneWidget);
-
-        // Setup button should be available
         expect(find.byKey(const Key('mediaFolderSetupButton')), findsOneWidget);
       });
 
       testWidgets(
-          'displays media folder and skips setup button with custom settings',
-          (tester) async {
-        prefs.setString('mediaRootPath', '/foo/bar');
-        await pumpMyWidget(
+        'displays media folder and skips setup button with custom settings',
+        (tester) async {
+          final mediaSourceRepository = FakeMediaSourceRepository()
+            ..activeSource = const CustomDirectoryMediaSource(
+              directory: '/foo/bar',
+            );
+
+          final installedPackRepository = FakeInstalledPackRepository();
+
+          final packInstallService = FakePackInstallService();
+
+          final activatePackUseCase = ActivatePackUseCase(
+            installedPackRepository: installedPackRepository,
+            packInstallService: packInstallService,
+            mediaSourceRepository: mediaSourceRepository,
+          );
+
+          await pumpMyWidget(
             tester,
             HomePage(
               prefs: prefs,
               audioPlaybackService: FakeAudioPlaybackService(),
-              mediaSourceRepository: FakeMediaSourceRepository(),
-              installedPackRepository: FakeInstalledPackRepository(),
-            ));
+              mediaSourceRepository: mediaSourceRepository,
+              installedPackRepository: installedPackRepository,
+              activatePackUseCase: activatePackUseCase,
+              createAudioSourcesPage: createAudioSourcesPage,
+            ),
+          );
 
-        final text = tester.widget<Text>(
-          find.byKey(const Key('mediaFolderText')),
-        );
-        expect(text.data, 'bar');
+          await tester.pumpAndSettle();
 
-        // Setup button should be not be visible
-        expect(find.byKey(const Key('mediaFolderSetupButton')), findsNothing);
-      });
+          expect(find.text('bar'), findsOneWidget);
+          expect(find.byKey(const Key('mediaFolderSetupButton')), findsNothing);
+        },
+      );
     });
 
     group('Interactions', () {
       testWidgets('navigates to settings page and returns back home',
           (tester) async {
-        final packStorage = FakePackStorage();
+        final mediaSourceRepository = FakeMediaSourceRepository();
+        final installedPackRepository = FakeInstalledPackRepository();
+        final packInstallService = FakePackInstallService();
 
-        await tester.pumpWidget(QRJukeboxApp(
-          prefs: prefs,
-          audioPlaybackService: FakeAudioPlaybackService(),
-          packStorage: packStorage,
-        ));
+        final activatePackUseCase = ActivatePackUseCase(
+          installedPackRepository: installedPackRepository,
+          packInstallService: packInstallService,
+          mediaSourceRepository: mediaSourceRepository,
+        );
 
-        packStorage.completer.complete(Directory('/fake/packs'));
+        await pumpMyWidget(
+          tester,
+          HomePage(
+            prefs: prefs,
+            audioPlaybackService: FakeAudioPlaybackService(),
+            mediaSourceRepository: mediaSourceRepository,
+            installedPackRepository: installedPackRepository,
+            activatePackUseCase: activatePackUseCase,
+            createAudioSourcesPage: createAudioSourcesPage,
+          ),
+        );
 
-        await tester.runAsync(() async {
-          await Future<void>.delayed(Duration.zero);
-        });
-        await tester.pump();
+        await tester.pumpAndSettle();
 
+        // Navigate to settings
         await tester.tap(find.byKey(const Key('settingsButton')));
-        await tester.pumpAndSettle(const Duration(milliseconds: 100));
+        await tester.pumpAndSettle();
 
         final appBarSettings = find.byType(AppBar);
-        expect(appBarSettings, findsOneWidget);
         expect(
-          find.descendant(of: appBarSettings, matching: find.text('Settings')),
+          find.descendant(
+            of: appBarSettings,
+            matching: find.text('Settings'),
+          ),
           findsOneWidget,
         );
 
+        // Navigate back home
         await tester.pageBack();
-        await tester.pumpAndSettle(const Duration(milliseconds: 100));
+        await tester.pumpAndSettle();
 
         final appBarHome = find.byType(AppBar);
-        expect(appBarHome, findsOneWidget);
         expect(
-          find.descendant(of: appBarHome, matching: find.text('QR Jukebox')),
+          find.descendant(
+            of: appBarHome,
+            matching: find.text('QR Jukebox'),
+          ),
           findsOneWidget,
         );
       });

@@ -1,4 +1,3 @@
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:qr_jukebox/utils/url_parser.dart';
 
@@ -47,8 +46,7 @@ void main() {
     group('pack URLs', () {
       test('parses a pack URL', () {
         final result = parseUrl(
-          'qrjukebox://pack?url=https%3A%2F%2Fexample.com%2Fpacks%2Fmozart.qrj',
-        );
+            'qrjukebox://pack?url=https%3A%2F%2Fexample.com%2Fpacks%2Fmozart.qrj&checksum=testSum&pw=testWord');
 
         expect(result, isA<ParsedPack>());
 
@@ -58,6 +56,8 @@ void main() {
           Uri.parse('https://example.com/packs/mozart.qrj'),
         );
         expect(data.id, 'mozart');
+        expect(data.expectedChecksum, 'testSum');
+        expect(data.password, 'testWord');
       });
 
       test('returns null if pack URL is missing', () {
@@ -86,6 +86,24 @@ void main() {
         expect(
           parseUrl(
             'qrjukebox://pack?url=https%3A%2F%2Fexample.com%2F.qrj',
+          ),
+          isNull,
+        );
+      });
+
+      test('returns null if checksum is missing', () {
+        expect(
+          parseUrl(
+            'qrjukebox://pack?url=https%3A%2F%2Fexample.com%2Fmozart.qrj&pw=testWord',
+          ),
+          isNull,
+        );
+      });
+
+      test('returns null if password is missing', () {
+        expect(
+          parseUrl(
+            'qrjukebox://pack?url=https%3A%2F%2Fexample.com%2Fmozart.qrj&checksum=testSum',
           ),
           isNull,
         );

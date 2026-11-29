@@ -35,6 +35,5 @@ void main() {
         throwsA(isA<ArchivePasswordException>()),
       );
     });
-
   });
 }

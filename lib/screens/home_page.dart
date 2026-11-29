@@ -1,4 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:qr_jukebox/application/use_cases/activate_pack_use_case.dart';
+import 'package:qr_jukebox/domain/entities/media_source.dart';
 import 'package:qr_jukebox/domain/repositories/installed_pack_repository.dart';
 import 'package:qr_jukebox/domain/repositories/media_source_repository.dart';
 import 'package:qr_jukebox/services/audio_playback_service.dart';
@@ -10,11 +12,17 @@ import 'package:qr_jukebox/screens/settings_page.dart';
 import 'package:qr_jukebox/screens/player_page.dart';
 import 'package:qr_jukebox/utils/url_parser.dart';
 
+typedef AudioSourcesPageFactory = Widget Function({
+  required Future<void> Function() onScanAudiopack,
+});
+
 class HomePage extends StatefulWidget {
   final SharedPreferences prefs;
   final AudioPlaybackService audioPlaybackService;
   final MediaSourceRepository mediaSourceRepository;
   final InstalledPackRepository installedPackRepository;
+  final ActivatePackUseCase activatePackUseCase;
+  final AudioSourcesPageFactory createAudioSourcesPage;
 
   const HomePage({
     super.key,
@@ -22,6 +30,8 @@ class HomePage extends StatefulWidget {
     required this.audioPlaybackService,
     required this.mediaSourceRepository,
     required this.installedPackRepository,
+    required this.activatePackUseCase,
+    required this.createAudioSourcesPage,
   });
 
   @override
@@ -30,6 +40,47 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   final _urlController = TextEditingController();
+  String _mediaRoot = '';
+  String? _mediaSourceName;
+
+  bool _isInstallingPack = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadMediaSource();
+  }
+
+  Future<void> _loadMediaSource() async {
+    final source = await widget.mediaSourceRepository.getActive();
+
+    String mediaRoot = '';
+    String? mediaSourceName;
+
+    switch (source) {
+      case CustomDirectoryMediaSource(:final directory):
+        mediaRoot = directory;
+        mediaSourceName = path.basename(directory);
+
+      case InstalledPackMediaSource(:final packId):
+        final pack = await widget.installedPackRepository.getById(packId);
+
+        if (pack != null) {
+          mediaRoot = pack.directory;
+          mediaSourceName = pack.name;
+        }
+
+      case null:
+        break;
+    }
+
+    if (!mounted) return;
+
+    setState(() {
+      _mediaRoot = mediaRoot;
+      _mediaSourceName = mediaSourceName;
+    });
+  }
 
   @override
   void dispose() {
@@ -37,9 +88,7 @@ class _HomePageState extends State<HomePage> {
     super.dispose();
   }
 
-  String get _mediaRoot => widget.prefs.getString('mediaRootPath') ?? '';
-
-  void _handleUrl(String url) {
+  Future<void> _handleUrl(String url) async {
     final parsed = parseUrl(url);
 
     if (parsed == null) {
@@ -48,7 +97,25 @@ class _HomePageState extends State<HomePage> {
     }
 
     if (parsed is ParsedPack) {
-      _snack('Pack URLs are not supported here yet.');
+      setState(() => _isInstallingPack = true);
+
+      try {
+        final installedPack =
+            await widget.activatePackUseCase.execute(parsed.data);
+
+        if (!mounted) return;
+
+        _snack('Pack "${installedPack.name}" activated');
+        await _loadMediaSource();
+      } catch (error) {
+        if (!mounted) return;
+        _snack('Could not install pack: $error');
+      } finally {
+        if (mounted) {
+          setState(() => _isInstallingPack = false);
+        }
+      }
+
       return;
     }
 
@@ -119,23 +186,56 @@ class _HomePageState extends State<HomePage> {
     if (url.isNotEmpty) _handleUrl(url);
   }
 
-  void _openSettings() async {
+  Future<void> _scanAudiopack() async {
+    final result = await Navigator.push<String>(
+      context,
+      MaterialPageRoute(builder: (_) => const ScannerPage()),
+    );
+
+    if (result != null && mounted) {
+      await _handleUrl(result);
+    }
+  }
+
+  Future<void> _openSettings() async {
     await Navigator.push(
       context,
       MaterialPageRoute(
         builder: (_) => SettingsPage(
           prefs: widget.prefs,
           mediaSourceRepository: widget.mediaSourceRepository,
+          createAudioSourcesPage: () => widget.createAudioSourcesPage(
+            onScanAudiopack: _scanAudiopack,
+          ),
         ),
       ),
     );
-    setState(() {});
+
+    if (mounted) {
+      await _loadMediaSource();
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final hasRoot = _mediaRoot.isNotEmpty;
+
+    if (_isInstallingPack) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Installing pack')),
+        body: const Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              CircularProgressIndicator(),
+              SizedBox(height: 16),
+              Text('Downloading and installing pack...'),
+            ],
+          ),
+        ),
+      );
+    }
 
     return Scaffold(
       appBar: AppBar(
@@ -184,8 +284,8 @@ class _HomePageState extends State<HomePage> {
                   Flexible(
                     child: Text(
                       hasRoot
-                          ? path.basename(_mediaRoot)
-                          : 'No media folder configured',
+                          ? _mediaSourceName ?? path.basename(_mediaRoot)
+                          : 'No media source configured',
                       key: const Key('mediaFolderText'),
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                             color: hasRoot ? Colors.green : Colors.orange,

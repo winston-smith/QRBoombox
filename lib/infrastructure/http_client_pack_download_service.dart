@@ -1,4 +1,3 @@
-
 import 'dart:io';
 
 import '../services/pack_download_service.dart';
@@ -44,8 +43,7 @@ class HttpClientPackDownloadService implements PackDownloadService {
       final request = await client.getUrl(url);
       final response = await request.close();
 
-      if (response.statusCode < 200 ||
-          response.statusCode >= 300) {
+      if (response.statusCode < 200 || response.statusCode >= 300) {
         throw HttpException(
           'Pack download failed with HTTP '
           '${response.statusCode}',
@@ -101,7 +99,6 @@ class HttpClientPackDownloadService implements PackDownloadService {
     return id.isNotEmpty &&
         id != '.' &&
         id != '..' &&
-        RegExp(r'^[a-zA-Z0-9][a-zA-Z0-9._-]*$')
-            .hasMatch(id);
+        RegExp(r'^[a-zA-Z0-9][a-zA-Z0-9._-]*$').hasMatch(id);
   }
 }

@@ -173,8 +173,6 @@ class _PlayerPageState extends State<PlayerPage> {
         });
       }
     } catch (e) {
-      debugPrint('Failed to play audio file: $e');
-
       if (!mounted) return;
 
       setState(() {
@@ -222,7 +220,6 @@ class _PlayerPageState extends State<PlayerPage> {
           ),
         ),
       );
-
     }
   }
 
@@ -263,9 +260,8 @@ class _PlayerPageState extends State<PlayerPage> {
       },
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('QR Jukebox'),
-          backgroundColor: cs.inversePrimary
-        ),
+            title: const Text('QR Jukebox'),
+            backgroundColor: cs.inversePrimary),
         body: SafeArea(
           child: Padding(
             padding: const EdgeInsets.all(24),

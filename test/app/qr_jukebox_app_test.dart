@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:qr_jukebox/screens/home_page.dart';
@@ -17,12 +18,25 @@ void main() {
   late FakePackStorage packStorage;
   late FakeAudioPlaybackService audioPlaybackService;
 
+  const pathProviderChannel = MethodChannel('plugins.flutter.io/path_provider');
+
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
     prefs = await SharedPreferences.getInstance();
 
     packStorage = FakePackStorage();
     audioPlaybackService = FakeAudioPlaybackService();
+
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+      pathProviderChannel,
+      (methodCall) async {
+        if (methodCall.method == 'getTemporaryDirectory') {
+          return '/tmp';
+        }
+        return null;
+      },
+    );
   });
 
   testWidgets('shows loading indicator while dependencies are initialized',
@@ -81,5 +95,10 @@ void main() {
     await tester.pumpWidget(const SizedBox());
 
     expect(audioPlaybackService.disposeCalls, 1);
+  });
+
+  tearDown(() {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(pathProviderChannel, null);
   });
 }
