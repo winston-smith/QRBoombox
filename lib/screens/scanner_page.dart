@@ -31,7 +31,7 @@ class _ScannerPageState extends State<ScannerPage> {
           }
         },
         scanDelay: const Duration(milliseconds: 100),
-        showScannerOverlay: false,
+        showScannerOverlay: true,
         tryHarder: true,
         tryInverted: true,
         cropPercent: 0.8,

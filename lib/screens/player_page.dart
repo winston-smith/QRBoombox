@@ -173,8 +173,6 @@ class _PlayerPageState extends State<PlayerPage> {
         });
       }
     } catch (e) {
-      debugPrint('Failed to play audio file: $e');
-
       if (!mounted) return;
 
       setState(() {
@@ -201,17 +199,19 @@ class _PlayerPageState extends State<PlayerPage> {
     );
     if (result != null && mounted) {
       final parsed = parseUrl(result);
-      if (parsed == null) {
+
+      if (parsed is! ParsedTrack) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Invalid URL format')),
         );
         return;
       }
+
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
           builder: (_) => PlayerPage(
-            parsed: parsed,
+            parsed: parsed.data,
             mediaRoot: widget.mediaRoot,
             prefs: widget.prefs,
             audioPlaybackService: widget.audioPlaybackService,
@@ -260,9 +260,8 @@ class _PlayerPageState extends State<PlayerPage> {
       },
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('QR Jukebox'),
-          backgroundColor: cs.inversePrimary
-        ),
+            title: const Text('QR Jukebox'),
+            backgroundColor: cs.inversePrimary),
         body: SafeArea(
           child: Padding(
             padding: const EdgeInsets.all(24),

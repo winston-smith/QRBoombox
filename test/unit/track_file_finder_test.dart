@@ -101,7 +101,7 @@ void main() {
 
     test('ignores files with unsupported extensions', () async {
       final track = File(
-        '${mediaRoot.path}/example.com/de/00015_Song Title.ogg',
+        '${mediaRoot.path}/example.com/de/00015_Song Title.opus',
       );
 
       await track.create(recursive: true);

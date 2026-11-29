@@ -1,18 +1,39 @@
 import 'dart:async';
+
 import 'package:dynamic_color/dynamic_color.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:qr_jukebox/application/use_cases/activate_media_source_use_case.dart';
+import 'package:qr_jukebox/application/use_cases/activate_pack_use_case.dart';
+import 'package:qr_jukebox/application/use_cases/add_custom_directory_use_case.dart';
+import 'package:qr_jukebox/application/use_cases/load_audio_sources_use_case.dart';
+import 'package:qr_jukebox/application/use_cases/remove_custom_directory_use_case.dart';
+import 'package:qr_jukebox/application/use_cases/remove_installed_pack_use_case.dart';
+import 'package:qr_jukebox/domain/repositories/custom_directory_repository.dart';
+import 'package:qr_jukebox/domain/repositories/installed_pack_repository.dart';
+import 'package:qr_jukebox/domain/repositories/media_source_repository.dart';
+import 'package:qr_jukebox/domain/services/pack_storage.dart';
+import 'package:qr_jukebox/infrastructure/default_custom_directory_repository.dart';
+import 'package:qr_jukebox/infrastructure/default_installed_pack_repository.dart';
+import 'package:qr_jukebox/infrastructure/default_media_source_repository.dart';
+import 'package:qr_jukebox/infrastructure/default_pack_install_service.dart';
+import 'package:qr_jukebox/infrastructure/http_client_pack_download_service.dart';
+import 'package:qr_jukebox/screens/audio_sources_page.dart';
+import 'package:qr_jukebox/screens/home_page.dart';
 import 'package:qr_jukebox/services/audio_playback_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:qr_jukebox/screens/home_page.dart';
 
 class QRJukeboxApp extends StatefulWidget {
   final SharedPreferences prefs;
   final AudioPlaybackService audioPlaybackService;
+  final PackStorage packStorage;
 
   const QRJukeboxApp({
     super.key,
     required this.prefs,
     required this.audioPlaybackService,
+    required this.packStorage,
   });
 
   static QRJukeboxAppState? of(BuildContext context) =>
@@ -23,7 +44,90 @@ class QRJukeboxApp extends StatefulWidget {
 }
 
 class QRJukeboxAppState extends State<QRJukeboxApp> {
+  late final MediaSourceRepository _mediaSourceRepository;
+  late final CustomDirectoryRepository _customDirectoryRepository;
+  late final InstalledPackRepository _installedPackRepository;
+
+  late final ActivatePackUseCase _activatePackUseCase;
+  late final LoadAudioSourcesUseCase _loadAudioSourcesUseCase;
+  late final ActivateMediaSourceUseCase _activateMediaSourceUseCase;
+  late final AddCustomDirectoryUseCase _addCustomDirectoryUseCase;
+  late final RemoveCustomDirectoryUseCase _removeCustomDirectoryUseCase;
+  late final RemoveInstalledPackUseCase _removeInstalledPackUseCase;
+
+  bool _dependenciesReady = false;
+
   static const _defaultSeedColor = Color(0xFF6750A4);
+
+  @override
+  void initState() {
+    super.initState();
+    _initializeDependencies();
+  }
+
+  Future<void> _initializeDependencies() async {
+    _mediaSourceRepository = DefaultMediaSourceRepository(
+      prefs: widget.prefs,
+    );
+
+    _customDirectoryRepository = DefaultCustomDirectoryRepository(
+      prefs: widget.prefs,
+    );
+
+    final packsDirectory = await widget.packStorage.getPacksDirectory();
+    final downloadDirectory = await getTemporaryDirectory();
+
+    if (!mounted) {
+      return;
+    }
+
+    _installedPackRepository = DefaultInstalledPackRepository(
+      packsDirectory: packsDirectory,
+    );
+
+    final packDownloadService = HttpClientPackDownloadService(
+      downloadDirectory: downloadDirectory,
+    );
+
+    final packInstallService = DefaultPackInstallService(
+      downloadService: packDownloadService,
+      packsDirectory: packsDirectory,
+    );
+
+    _activatePackUseCase = ActivatePackUseCase(
+      installedPackRepository: _installedPackRepository,
+      packInstallService: packInstallService,
+      mediaSourceRepository: _mediaSourceRepository,
+    );
+
+    _loadAudioSourcesUseCase = LoadAudioSourcesUseCase(
+      installedPackRepository: _installedPackRepository,
+      customDirectoryRepository: _customDirectoryRepository,
+      mediaSourceRepository: _mediaSourceRepository,
+    );
+
+    _activateMediaSourceUseCase = ActivateMediaSourceUseCase(
+      mediaSourceRepository: _mediaSourceRepository,
+    );
+
+    _addCustomDirectoryUseCase = AddCustomDirectoryUseCase(
+      customDirectoryRepository: _customDirectoryRepository,
+    );
+
+    _removeCustomDirectoryUseCase = RemoveCustomDirectoryUseCase(
+      customDirectoryRepository: _customDirectoryRepository,
+      mediaSourceRepository: _mediaSourceRepository,
+    );
+
+    _removeInstalledPackUseCase = RemoveInstalledPackUseCase(
+      installedPackRepository: _installedPackRepository,
+      mediaSourceRepository: _mediaSourceRepository,
+    );
+
+    setState(() {
+      _dependenciesReady = true;
+    });
+  }
 
   void reloadTheme() {
     setState(() {});
@@ -65,8 +169,17 @@ class QRJukeboxAppState extends State<QRJukeboxApp> {
 
   @override
   Widget build(BuildContext context) {
+    if (!_dependenciesReady) {
+      return const MaterialApp(
+        home: Scaffold(
+          body: Center(child: CircularProgressIndicator()),
+        ),
+      );
+    }
+
     final themeModeStr = widget.prefs.getString('themeMode') ?? 'system';
     final ThemeMode themeMode;
+
     switch (themeModeStr) {
       case 'light':
         themeMode = ThemeMode.light;
@@ -127,6 +240,23 @@ class QRJukeboxAppState extends State<QRJukeboxApp> {
           home: HomePage(
             prefs: widget.prefs,
             audioPlaybackService: widget.audioPlaybackService,
+            mediaSourceRepository: _mediaSourceRepository,
+            installedPackRepository: _installedPackRepository,
+            activatePackUseCase: _activatePackUseCase,
+            createAudioSourcesPage: ({
+              required onScanAudiopack,
+            }) =>
+                AudioSourcesPage(
+              loadAudioSources: _loadAudioSourcesUseCase,
+              activateMediaSource: _activateMediaSourceUseCase,
+              addCustomDirectory: _addCustomDirectoryUseCase,
+              removeCustomDirectory: _removeCustomDirectoryUseCase,
+              removeInstalledPack: _removeInstalledPackUseCase,
+              onScanAudiopack: onScanAudiopack,
+              // ignore: deprecated_member_use
+              pickDirectory: () => FilePicker.getDirectoryPath(),
+              prefs: widget.prefs,
+            ),
           ),
         );
       },
