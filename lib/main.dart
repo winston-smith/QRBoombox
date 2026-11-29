@@ -6,7 +6,7 @@ import 'package:qr_boombox/infrastructure/default_pack_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
-import 'app/qr_jukebox_app.dart';
+import 'app/qr_boombox_app.dart';
 import 'package:qr_boombox/services/app_version.dart';
 
 // ─── Entry Point ───────────────────────────────────────────────────────────
@@ -29,7 +29,7 @@ void main() async {
 
   await AppVersion.init();
 
-  runApp(QRJukeboxApp(
+  runApp(QRBoomboxApp(
     prefs: prefs,
     audioPlaybackService: audioPlaybackService,
     packStorage: DefaultPackStorage(),

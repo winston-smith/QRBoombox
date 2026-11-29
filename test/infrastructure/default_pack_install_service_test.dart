@@ -23,7 +23,7 @@ void main() {
 
     setUp(() async {
       tempDirectory = await Directory.systemTemp.createTemp(
-        'qrjukebox-pack-install-test-',
+        'qrboombox-pack-install-test-',
       );
       packsDirectory = Directory('${tempDirectory.path}/packs');
       downloadedArchive = File('${tempDirectory.path}/download.qrj');
@@ -81,7 +81,7 @@ void main() {
       final extractedFile = File(
         '${installedPack.directory}/test.txt',
       );
-      expect(await extractedFile.readAsString(), 'QRJukebox AES-256 test\n');
+      expect(await extractedFile.readAsString(), 'QRBoombox AES-256 test\n');
       expect(await downloadedArchive.exists(), isFalse);
 
       final metadataFile = File(

@@ -18,7 +18,7 @@ void main() {
       expect(archive.first.name, 'test.txt');
       expect(
         String.fromCharCodes(archive.first.content as List<int>),
-        'QRJukebox AES-256 test\n',
+        'QRBoombox AES-256 test\n',
       );
     });
 

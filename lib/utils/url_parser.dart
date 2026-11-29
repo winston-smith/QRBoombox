@@ -35,7 +35,7 @@ ParsedUrl? parseUrl(String raw) {
     );
 
     // Pack URL
-    if (uri.scheme == 'qrjukebox' && uri.host == 'pack') {
+    if (uri.scheme == 'qrboombox' && uri.host == 'pack') {
       final packUrlString = uri.queryParameters['url'];
       final expectedChecksum = uri.queryParameters['checksum'];
       final password = uri.queryParameters['pw'];

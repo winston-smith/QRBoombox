@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:qr_boombox/screens/home_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:qr_boombox/app/qr_jukebox_app.dart';
+import 'package:qr_boombox/app/qr_boombox_app.dart';
 
 import '../fakes/fake_audio_playback_service.dart';
 import '../fakes/fake_pack_storage.dart';
@@ -42,7 +42,7 @@ void main() {
   testWidgets('shows loading indicator while dependencies are initialized',
       (tester) async {
     await tester.pumpWidget(
-      QRJukeboxApp(
+      QRBoomboxApp(
         prefs: prefs,
         audioPlaybackService: audioPlaybackService,
         packStorage: packStorage,
@@ -50,13 +50,13 @@ void main() {
     );
 
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
-    expect(find.text('QR Jukebox'), findsNothing);
+    expect(find.text('QR Boombox'), findsNothing);
   });
 
   testWidgets('shows HomePage after dependencies are initialized',
       (tester) async {
     await tester.pumpWidget(
-      QRJukeboxApp(
+      QRBoomboxApp(
         prefs: prefs,
         audioPlaybackService: audioPlaybackService,
         packStorage: packStorage,
@@ -77,7 +77,7 @@ void main() {
   testWidgets('disposes audio playback service when app is disposed',
       (tester) async {
     await tester.pumpWidget(
-      QRJukeboxApp(
+      QRBoomboxApp(
         prefs: prefs,
         audioPlaybackService: audioPlaybackService,
         packStorage: packStorage,

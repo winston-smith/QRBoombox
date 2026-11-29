@@ -241,7 +241,7 @@ class _HomePageState extends State<HomePage> {
       appBar: AppBar(
         backgroundColor: cs.primaryContainer,
         foregroundColor: cs.onPrimaryContainer,
-        title: const Text('QR Jukebox'),
+        title: const Text('QR Boombox'),
         actions: [
           IconButton(
             key: const Key('settingsButton'),
@@ -265,7 +265,7 @@ class _HomePageState extends State<HomePage> {
               ),
               const SizedBox(height: 4),
               Text(
-                'QR Jukebox',
+                'QR Boombox',
                 style: Theme.of(context).textTheme.headlineLarge?.copyWith(
                       fontWeight: FontWeight.bold,
                       color: cs.primary,

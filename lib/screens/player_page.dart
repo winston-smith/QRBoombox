@@ -260,7 +260,7 @@ class _PlayerPageState extends State<PlayerPage> {
       },
       child: Scaffold(
         appBar: AppBar(
-            title: const Text('QR Jukebox'),
+            title: const Text('QR Boombox'),
             backgroundColor: cs.inversePrimary),
         body: SafeArea(
           child: Padding(

@@ -46,7 +46,7 @@ void main() {
     group('pack URLs', () {
       test('parses a pack URL', () {
         final result = parseUrl(
-            'qrjukebox://pack?url=https%3A%2F%2Fexample.com%2Fpacks%2Fmozart.qrj&checksum=testSum&pw=testWord');
+            'qrboombox://pack?url=https%3A%2F%2Fexample.com%2Fpacks%2Fmozart.qrj&checksum=testSum&pw=testWord');
 
         expect(result, isA<ParsedPack>());
 
@@ -61,13 +61,13 @@ void main() {
       });
 
       test('returns null if pack URL is missing', () {
-        expect(parseUrl('qrjukebox://pack'), isNull);
+        expect(parseUrl('qrboombox://pack'), isNull);
       });
 
       test('returns null if pack URL has an unsupported scheme', () {
         expect(
           parseUrl(
-            'qrjukebox://pack?url=ftp%3A%2F%2Fexample.com%2Fmozart.qrj',
+            'qrboombox://pack?url=ftp%3A%2F%2Fexample.com%2Fmozart.qrj',
           ),
           isNull,
         );
@@ -76,7 +76,7 @@ void main() {
       test('returns null if pack filename has no qrj extension', () {
         expect(
           parseUrl(
-            'qrjukebox://pack?url=https%3A%2F%2Fexample.com%2Fmozart.zip',
+            'qrboombox://pack?url=https%3A%2F%2Fexample.com%2Fmozart.zip',
           ),
           isNull,
         );
@@ -85,7 +85,7 @@ void main() {
       test('returns null if pack filename is empty', () {
         expect(
           parseUrl(
-            'qrjukebox://pack?url=https%3A%2F%2Fexample.com%2F.qrj',
+            'qrboombox://pack?url=https%3A%2F%2Fexample.com%2F.qrj',
           ),
           isNull,
         );
@@ -94,7 +94,7 @@ void main() {
       test('returns null if checksum is missing', () {
         expect(
           parseUrl(
-            'qrjukebox://pack?url=https%3A%2F%2Fexample.com%2Fmozart.qrj&pw=testWord',
+            'qrboombox://pack?url=https%3A%2F%2Fexample.com%2Fmozart.qrj&pw=testWord',
           ),
           isNull,
         );
@@ -103,7 +103,7 @@ void main() {
       test('returns null if password is missing', () {
         expect(
           parseUrl(
-            'qrjukebox://pack?url=https%3A%2F%2Fexample.com%2Fmozart.qrj&checksum=testSum',
+            'qrboombox://pack?url=https%3A%2F%2Fexample.com%2Fmozart.qrj&checksum=testSum',
           ),
           isNull,
         );
@@ -126,9 +126,9 @@ void main() {
         );
       });
 
-      test('returns null for an unknown qrjukebox URI', () {
+      test('returns null for an unknown qrboombox URI', () {
         expect(
-          parseUrl('qrjukebox://unknown'),
+          parseUrl('qrboombox://unknown'),
           isNull,
         );
       });

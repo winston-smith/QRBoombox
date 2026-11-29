@@ -10,7 +10,7 @@ void main() {
 
   setUp(() async {
     downloadDirectory =
-        await Directory.systemTemp.createTemp('qrjukebox_test_');
+        await Directory.systemTemp.createTemp('qrboombox_test_');
 
     service = HttpClientPackDownloadService(
       downloadDirectory: downloadDirectory,

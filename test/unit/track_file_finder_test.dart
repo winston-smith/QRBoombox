@@ -8,7 +8,7 @@ void main() {
     late Directory mediaRoot;
 
     setUp(() async {
-      mediaRoot = await Directory.systemTemp.createTemp('qr_jukebox_test_');
+      mediaRoot = await Directory.systemTemp.createTemp('qr_boombox_test_');
     });
 
     tearDown(() async {

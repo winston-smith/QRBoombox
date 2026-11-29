@@ -24,26 +24,26 @@ import 'package:qr_boombox/screens/home_page.dart';
 import 'package:qr_boombox/services/audio_playback_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-class QRJukeboxApp extends StatefulWidget {
+class QRBoomboxApp extends StatefulWidget {
   final SharedPreferences prefs;
   final AudioPlaybackService audioPlaybackService;
   final PackStorage packStorage;
 
-  const QRJukeboxApp({
+  const QRBoomboxApp({
     super.key,
     required this.prefs,
     required this.audioPlaybackService,
     required this.packStorage,
   });
 
-  static QRJukeboxAppState? of(BuildContext context) =>
-      context.findAncestorStateOfType<QRJukeboxAppState>();
+  static QRBoomboxAppState? of(BuildContext context) =>
+      context.findAncestorStateOfType<QRBoomboxAppState>();
 
   @override
-  State<QRJukeboxApp> createState() => QRJukeboxAppState();
+  State<QRBoomboxApp> createState() => QRBoomboxAppState();
 }
 
-class QRJukeboxAppState extends State<QRJukeboxApp> {
+class QRBoomboxAppState extends State<QRBoomboxApp> {
   late final MediaSourceRepository _mediaSourceRepository;
   late final CustomDirectoryRepository _customDirectoryRepository;
   late final InstalledPackRepository _installedPackRepository;
@@ -224,7 +224,7 @@ class QRJukeboxAppState extends State<QRJukeboxApp> {
         );
 
         return MaterialApp(
-          title: 'QR Jukebox',
+          title: 'QR Boombox',
           debugShowCheckedModeBanner: false,
           theme: ThemeData(
             colorScheme: lightColorScheme,

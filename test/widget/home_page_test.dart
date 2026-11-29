@@ -59,7 +59,7 @@ void main() {
         expect(
           find.descendant(
             of: find.byType(AppBar),
-            matching: find.text('QR Jukebox'),
+            matching: find.text('QR Boombox'),
           ),
           findsOneWidget,
         );
@@ -163,7 +163,7 @@ void main() {
         expect(
           find.descendant(
             of: appBarHome,
-            matching: find.text('QR Jukebox'),
+            matching: find.text('QR Boombox'),
           ),
           findsOneWidget,
         );
