@@ -37,3 +37,5 @@ This project is built with [Flutter](https://flutter.dev) and powered by these a
 ## ⚖️ License
 
 This project is licensed under the **MIT License**.
+
+It is inspired by and forked from Lennard Hanß' <a href="https://f-droid.org/de/packages/com.lennardhanss.qrjukebox/">QR Jukebox</a>.
