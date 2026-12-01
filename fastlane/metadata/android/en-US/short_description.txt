@@ -1,1 +1,1 @@
-Offline audio player for QR-linked music. Ideal for music trivia board games.
+Offline audio player for QR-linked music. Ideal for board games, audiobooks and scavenger hunts.
