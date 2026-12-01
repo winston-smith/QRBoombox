@@ -1,12 +1,12 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:qr_jukebox/config/app_config.dart';
-import 'package:qr_jukebox/domain/repositories/media_source_repository.dart';
+import 'package:qr_boombox/config/app_config.dart';
+import 'package:qr_boombox/domain/repositories/media_source_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
-import 'package:qr_jukebox/app/qr_jukebox_app.dart';
-import 'package:qr_jukebox/services/app_version.dart';
+import 'package:qr_boombox/app/qr_boombox_app.dart';
+import 'package:qr_boombox/services/app_version.dart';
 
 class SettingsPage extends StatefulWidget {
   final SharedPreferences prefs;
@@ -107,11 +107,11 @@ class _SettingsPageState extends State<SettingsPage> {
               ],
               selected: {widget.prefs.getString('themeMode') ?? 'system'},
               onSelectionChanged: (newSelection) async {
-                final jukeboxApp = QRJukeboxApp.of(context);
+                final boomboxApp = QRBoomboxApp.of(context);
                 final mode = newSelection.first;
                 await widget.prefs.setString('themeMode', mode);
                 if (!mounted) return;
-                jukeboxApp?.reloadTheme();
+                boomboxApp?.reloadTheme();
                 setState(() {});
               },
             ),
@@ -122,10 +122,10 @@ class _SettingsPageState extends State<SettingsPage> {
             subtitle: const Text('Use Material You system wallpaper colors'),
             value: widget.prefs.getBool('useDynamicColor') ?? true,
             onChanged: (value) async {
-              final jukeboxApp = QRJukeboxApp.of(context);
+              final boomboxApp = QRBoomboxApp.of(context);
               await widget.prefs.setBool('useDynamicColor', value);
               if (!mounted) return;
-              jukeboxApp?.reloadTheme();
+              boomboxApp?.reloadTheme();
               setState(() {});
             },
             secondary: const Icon(Icons.palette_outlined),
@@ -206,7 +206,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  'QR Jukebox',
+                  'QR Boombox',
                   style: Theme.of(context).textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.bold,
                       ),

@@ -1,9 +1,9 @@
 import 'dart:io';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:qr_jukebox/screens/player_page.dart';
+import 'package:qr_boombox/screens/player_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:qr_jukebox/widgets/player_error_view.dart';
+import 'package:qr_boombox/widgets/player_error_view.dart';
 
 import '../fakes/fake_audio_playback_service.dart';
 

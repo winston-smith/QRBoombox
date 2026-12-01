@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:qr_jukebox/domain/entities/media_source.dart';
-import 'package:qr_jukebox/infrastructure/default_media_source_repository.dart';
+import 'package:qr_boombox/domain/entities/media_source.dart';
+import 'package:qr_boombox/infrastructure/default_media_source_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {

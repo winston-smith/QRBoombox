@@ -1,5 +1,5 @@
-import 'package:qr_jukebox/domain/entities/media_source.dart';
-import 'package:qr_jukebox/domain/repositories/custom_directory_repository.dart';
+import 'package:qr_boombox/domain/entities/media_source.dart';
+import 'package:qr_boombox/domain/repositories/custom_directory_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class DefaultCustomDirectoryRepository implements CustomDirectoryRepository {

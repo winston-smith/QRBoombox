@@ -5,10 +5,10 @@ import 'package:archive/archive.dart';
 import 'package:crypto/crypto.dart';
 import 'package:path/path.dart' as p;
 
-import 'package:qr_jukebox/domain/entities/installed_pack.dart';
-import 'package:qr_jukebox/services/pack_download_service.dart';
-import 'package:qr_jukebox/services/pack_install_service.dart';
-import 'package:qr_jukebox/infrastructure/pack_metadata.dart';
+import 'package:qr_boombox/domain/entities/installed_pack.dart';
+import 'package:qr_boombox/services/pack_download_service.dart';
+import 'package:qr_boombox/services/pack_install_service.dart';
+import 'package:qr_boombox/infrastructure/pack_metadata.dart';
 
 class DefaultPackInstallService implements PackInstallService {
   final PackDownloadService downloadService;

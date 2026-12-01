@@ -1,8 +1,8 @@
-import 'package:qr_jukebox/domain/entities/installed_pack.dart';
-import 'package:qr_jukebox/domain/entities/media_source.dart';
-import 'package:qr_jukebox/domain/repositories/custom_directory_repository.dart';
-import 'package:qr_jukebox/domain/repositories/installed_pack_repository.dart';
-import 'package:qr_jukebox/domain/repositories/media_source_repository.dart';
+import 'package:qr_boombox/domain/entities/installed_pack.dart';
+import 'package:qr_boombox/domain/entities/media_source.dart';
+import 'package:qr_boombox/domain/repositories/custom_directory_repository.dart';
+import 'package:qr_boombox/domain/repositories/installed_pack_repository.dart';
+import 'package:qr_boombox/domain/repositories/media_source_repository.dart';
 
 class AudioSources {
   final List<InstalledPack> installedPacks;

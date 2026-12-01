@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:qr_jukebox/application/use_cases/activate_pack_use_case.dart';
-import 'package:qr_jukebox/domain/entities/media_source.dart';
-import 'package:qr_jukebox/screens/home_page.dart';
+import 'package:qr_boombox/application/use_cases/activate_pack_use_case.dart';
+import 'package:qr_boombox/domain/entities/media_source.dart';
+import 'package:qr_boombox/screens/home_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../fakes/fake_audio_playback_service.dart';
@@ -59,7 +59,7 @@ void main() {
         expect(
           find.descendant(
             of: find.byType(AppBar),
-            matching: find.text('QR Jukebox'),
+            matching: find.text('QR Boombox'),
           ),
           findsOneWidget,
         );
@@ -163,7 +163,7 @@ void main() {
         expect(
           find.descendant(
             of: appBarHome,
-            matching: find.text('QR Jukebox'),
+            matching: find.text('QR Boombox'),
           ),
           findsOneWidget,
         );

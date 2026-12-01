@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:qr_jukebox/application/use_cases/remove_installed_pack_use_case.dart';
-import 'package:qr_jukebox/domain/entities/media_source.dart';
+import 'package:qr_boombox/application/use_cases/remove_installed_pack_use_case.dart';
+import 'package:qr_boombox/domain/entities/media_source.dart';
 
 import '../../fakes/fake_installed_pack_repository.dart';
 import '../../fakes/fake_media_source_repository.dart';

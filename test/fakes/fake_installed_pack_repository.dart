@@ -1,5 +1,5 @@
-import 'package:qr_jukebox/domain/entities/installed_pack.dart';
-import 'package:qr_jukebox/domain/repositories/installed_pack_repository.dart';
+import 'package:qr_boombox/domain/entities/installed_pack.dart';
+import 'package:qr_boombox/domain/repositories/installed_pack_repository.dart';
 
 class FakeInstalledPackRepository implements InstalledPackRepository {
   final List<InstalledPack> packs = [];

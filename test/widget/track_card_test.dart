@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:qr_flutter/qr_flutter.dart';
-import 'package:qr_jukebox/widgets/track_card.dart';
+import 'package:qr_boombox/widgets/track_card.dart';
 
 void main() {
   group('TrackCard', () {

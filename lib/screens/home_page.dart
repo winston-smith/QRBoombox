@@ -1,16 +1,16 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:qr_jukebox/application/use_cases/activate_pack_use_case.dart';
-import 'package:qr_jukebox/domain/entities/media_source.dart';
-import 'package:qr_jukebox/domain/repositories/installed_pack_repository.dart';
-import 'package:qr_jukebox/domain/repositories/media_source_repository.dart';
-import 'package:qr_jukebox/services/audio_playback_service.dart';
+import 'package:qr_boombox/application/use_cases/activate_pack_use_case.dart';
+import 'package:qr_boombox/domain/entities/media_source.dart';
+import 'package:qr_boombox/domain/repositories/installed_pack_repository.dart';
+import 'package:qr_boombox/domain/repositories/media_source_repository.dart';
+import 'package:qr_boombox/services/audio_playback_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:path/path.dart' as path;
 
-import 'package:qr_jukebox/screens/scanner_page.dart';
-import 'package:qr_jukebox/screens/settings_page.dart';
-import 'package:qr_jukebox/screens/player_page.dart';
-import 'package:qr_jukebox/utils/url_parser.dart';
+import 'package:qr_boombox/screens/scanner_page.dart';
+import 'package:qr_boombox/screens/settings_page.dart';
+import 'package:qr_boombox/screens/player_page.dart';
+import 'package:qr_boombox/utils/url_parser.dart';
 
 typedef AudioSourcesPageFactory = Widget Function({
   required Future<void> Function() onScanAudiopack,
@@ -241,7 +241,7 @@ class _HomePageState extends State<HomePage> {
       appBar: AppBar(
         backgroundColor: cs.primaryContainer,
         foregroundColor: cs.onPrimaryContainer,
-        title: const Text('QR Jukebox'),
+        title: const Text('QR Boombox'),
         actions: [
           IconButton(
             key: const Key('settingsButton'),
@@ -265,7 +265,7 @@ class _HomePageState extends State<HomePage> {
               ),
               const SizedBox(height: 4),
               Text(
-                'QR Jukebox',
+                'QR Boombox',
                 style: Theme.of(context).textTheme.headlineLarge?.copyWith(
                       fontWeight: FontWeight.bold,
                       color: cs.primary,

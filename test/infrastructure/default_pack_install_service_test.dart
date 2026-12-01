@@ -5,10 +5,10 @@ import 'package:archive/archive.dart';
 import 'package:crypto/crypto.dart';
 import 'package:path/path.dart' as p;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:qr_jukebox/domain/entities/installed_pack.dart';
-import 'package:qr_jukebox/services/pack_download_service.dart';
-import 'package:qr_jukebox/infrastructure/default_pack_install_service.dart';
-import 'package:qr_jukebox/infrastructure/pack_metadata.dart';
+import 'package:qr_boombox/domain/entities/installed_pack.dart';
+import 'package:qr_boombox/services/pack_download_service.dart';
+import 'package:qr_boombox/infrastructure/default_pack_install_service.dart';
+import 'package:qr_boombox/infrastructure/pack_metadata.dart';
 
 void main() {
   group('DefaultPackInstallService', () {
@@ -23,7 +23,7 @@ void main() {
 
     setUp(() async {
       tempDirectory = await Directory.systemTemp.createTemp(
-        'qrjukebox-pack-install-test-',
+        'qrboombox-pack-install-test-',
       );
       packsDirectory = Directory('${tempDirectory.path}/packs');
       downloadedArchive = File('${tempDirectory.path}/download.qrj');
@@ -81,7 +81,7 @@ void main() {
       final extractedFile = File(
         '${installedPack.directory}/test.txt',
       );
-      expect(await extractedFile.readAsString(), 'QRJukebox AES-256 test\n');
+      expect(await extractedFile.readAsString(), 'QRBoombox AES-256 test\n');
       expect(await downloadedArchive.exists(), isFalse);
 
       final metadataFile = File(

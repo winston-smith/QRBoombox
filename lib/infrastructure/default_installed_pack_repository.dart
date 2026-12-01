@@ -2,8 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:path/path.dart' as p;
-import 'package:qr_jukebox/domain/entities/installed_pack.dart';
-import 'package:qr_jukebox/domain/repositories/installed_pack_repository.dart';
+import 'package:qr_boombox/domain/entities/installed_pack.dart';
+import 'package:qr_boombox/domain/repositories/installed_pack_repository.dart';
 
 class DefaultInstalledPackRepository implements InstalledPackRepository {
   final Directory packsDirectory;

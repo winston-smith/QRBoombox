@@ -2,7 +2,7 @@ import 'dart:io';
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:qr_jukebox/infrastructure/http_client_pack_download_service.dart';
+import 'package:qr_boombox/infrastructure/http_client_pack_download_service.dart';
 
 void main() {
   late Directory downloadDirectory;
@@ -10,7 +10,7 @@ void main() {
 
   setUp(() async {
     downloadDirectory =
-        await Directory.systemTemp.createTemp('qrjukebox_test_');
+        await Directory.systemTemp.createTemp('qrboombox_test_');
 
     service = HttpClientPackDownloadService(
       downloadDirectory: downloadDirectory,

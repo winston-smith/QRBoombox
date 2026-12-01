@@ -1,13 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:qr_jukebox/application/use_cases/activate_media_source_use_case.dart';
-import 'package:qr_jukebox/application/use_cases/add_custom_directory_use_case.dart';
-import 'package:qr_jukebox/application/use_cases/load_audio_sources_use_case.dart';
-import 'package:qr_jukebox/application/use_cases/remove_custom_directory_use_case.dart';
-import 'package:qr_jukebox/application/use_cases/remove_installed_pack_use_case.dart';
-import 'package:qr_jukebox/domain/entities/installed_pack.dart';
-import 'package:qr_jukebox/domain/entities/media_source.dart';
-import 'package:qr_jukebox/screens/audio_sources_page.dart';
+import 'package:qr_boombox/application/use_cases/activate_media_source_use_case.dart';
+import 'package:qr_boombox/application/use_cases/add_custom_directory_use_case.dart';
+import 'package:qr_boombox/application/use_cases/load_audio_sources_use_case.dart';
+import 'package:qr_boombox/application/use_cases/remove_custom_directory_use_case.dart';
+import 'package:qr_boombox/application/use_cases/remove_installed_pack_use_case.dart';
+import 'package:qr_boombox/domain/entities/installed_pack.dart';
+import 'package:qr_boombox/domain/entities/media_source.dart';
+import 'package:qr_boombox/screens/audio_sources_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {

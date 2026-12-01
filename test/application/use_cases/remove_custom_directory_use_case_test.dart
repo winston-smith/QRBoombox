@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:qr_jukebox/application/use_cases/remove_custom_directory_use_case.dart';
-import 'package:qr_jukebox/domain/entities/media_source.dart';
-import 'package:qr_jukebox/domain/repositories/custom_directory_repository.dart';
-import 'package:qr_jukebox/domain/repositories/media_source_repository.dart';
+import 'package:qr_boombox/application/use_cases/remove_custom_directory_use_case.dart';
+import 'package:qr_boombox/domain/entities/media_source.dart';
+import 'package:qr_boombox/domain/repositories/custom_directory_repository.dart';
+import 'package:qr_boombox/domain/repositories/media_source_repository.dart';
 
 class FakeCustomDirectoryRepository implements CustomDirectoryRepository {
   final List<CustomDirectoryMediaSource> directories = [];
