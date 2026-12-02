@@ -2,136 +2,77 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:qr_boombox/utils/url_parser.dart';
 
 void main() {
-  group('parseUrl', () {
-    group('track URLs', () {
-      test('parses a URL without protocol', () {
-        final result = parseUrl('example.com/de/aaaa0015/00015');
+  group('parseTrackUrl', () {
+    test('parses an HTTPS track URL', () {
+      const raw = 'https://example.com/de/aaaa0015/00015';
 
-        expect(result, isA<ParsedTrack>());
+      final result = parseTrackUrl(Uri.parse(raw), raw);
 
-        final data = (result as ParsedTrack).data;
-        expect(data.host, 'example.com');
-        expect(data.folders, ['de', 'aaaa0015']);
-        expect(data.trackId, '00015');
-        expect(data.raw, 'example.com/de/aaaa0015/00015');
-      });
+      expect(result, isA<ParsedTrack>());
 
-      test('parses a URL with https protocol', () {
-        final result = parseUrl(
-          'https://example.com/de/aaaa0015/00015',
-        );
-
-        expect(result, isA<ParsedTrack>());
-
-        final data = (result as ParsedTrack).data;
-        expect(data.host, 'example.com');
-        expect(data.folders, ['de', 'aaaa0015']);
-        expect(data.trackId, '00015');
-      });
-
-      test('parses a URL with http protocol', () {
-        final result = parseUrl(
-          'http://example.com/de/aaaa0015/00015',
-        );
-
-        expect(result, isA<ParsedTrack>());
-      });
-
-      test('returns null if there are not enough path segments', () {
-        expect(parseUrl('example.com'), isNull);
-        expect(parseUrl('example.com/00015'), isNull);
-      });
+      final data = result!.data;
+      expect(data.host, 'example.com');
+      expect(data.folders, ['de', 'aaaa0015']);
+      expect(data.trackId, '00015');
+      expect(data.raw, raw);
     });
 
-    group('pack URLs', () {
-      test('parses a pack URL', () {
-        final result = parseUrl(
-            'qrboombox://pack?url=https%3A%2F%2Fexample.com%2Fpacks%2Fmozart.qrj&checksum=testSum&pw=testWord');
+    test('parses an HTTP track URL', () {
+      const raw = 'http://example.com/de/aaaa0015/00015';
 
-        expect(result, isA<ParsedPack>());
+      final result = parseTrackUrl(Uri.parse(raw), raw);
 
-        final data = (result as ParsedPack).data;
-        expect(
-          data.url,
-          Uri.parse('https://example.com/packs/mozart.qrj'),
-        );
-        expect(data.id, 'mozart');
-        expect(data.expectedChecksum, 'testSum');
-        expect(data.password, 'testWord');
-      });
-
-      test('returns null if pack URL is missing', () {
-        expect(parseUrl('qrboombox://pack'), isNull);
-      });
-
-      test('returns null if pack URL has an unsupported scheme', () {
-        expect(
-          parseUrl(
-            'qrboombox://pack?url=ftp%3A%2F%2Fexample.com%2Fmozart.qrj',
-          ),
-          isNull,
-        );
-      });
-
-      test('returns null if pack filename has no qrj extension', () {
-        expect(
-          parseUrl(
-            'qrboombox://pack?url=https%3A%2F%2Fexample.com%2Fmozart.zip',
-          ),
-          isNull,
-        );
-      });
-
-      test('returns null if pack filename is empty', () {
-        expect(
-          parseUrl(
-            'qrboombox://pack?url=https%3A%2F%2Fexample.com%2F.qrj',
-          ),
-          isNull,
-        );
-      });
-
-      test('returns null if checksum is missing', () {
-        expect(
-          parseUrl(
-            'qrboombox://pack?url=https%3A%2F%2Fexample.com%2Fmozart.qrj&pw=testWord',
-          ),
-          isNull,
-        );
-      });
-
-      test('returns null if password is missing', () {
-        expect(
-          parseUrl(
-            'qrboombox://pack?url=https%3A%2F%2Fexample.com%2Fmozart.qrj&checksum=testSum',
-          ),
-          isNull,
-        );
-      });
+      expect(result, isA<ParsedTrack>());
+      expect(result!.data.host, 'example.com');
+      expect(result.data.folders, ['de', 'aaaa0015']);
+      expect(result.data.trackId, '00015');
     });
 
-    group('invalid URLs', () {
-      test('returns null for an invalid URL', () {
-        expect(parseUrl('http://[invalid'), isNull);
-      });
+    test('keeps the original raw URL unchanged', () {
+      const raw = 'https://example.com/de/aaaa0015/00015?source=qr#track';
 
-      test('returns null for unsupported URI schemes', () {
-        expect(
-          parseUrl('ftp://example.com/de/aaaa0015/00015'),
-          isNull,
-        );
-        expect(
-          parseUrl('mailto:test@example.com'),
-          isNull,
-        );
-      });
+      final result = parseTrackUrl(Uri.parse(raw), raw);
 
-      test('returns null for an unknown qrboombox URI', () {
-        expect(
-          parseUrl('qrboombox://unknown'),
-          isNull,
-        );
-      });
+      expect(result, isNotNull);
+      expect(result!.data.raw, raw);
+    });
+
+    test('ignores empty path segments', () {
+      const raw = 'https://example.com/de//aaaa0015/00015/';
+
+      final result = parseTrackUrl(Uri.parse(raw), raw);
+
+      expect(result, isNotNull);
+      expect(result!.data.folders, ['de', 'aaaa0015']);
+      expect(result.data.trackId, '00015');
+    });
+
+    test('returns null if the URI has no host', () {
+      const raw = 'https:///de/aaaa0015/00015';
+
+      expect(parseTrackUrl(Uri.parse(raw), raw), isNull);
+    });
+
+    test('returns null if there are fewer than two path segments', () {
+      const hostOnly = 'https://example.com';
+      const oneSegment = 'https://example.com/00015';
+
+      expect(
+        parseTrackUrl(Uri.parse(hostOnly), hostOnly),
+        isNull,
+      );
+      expect(
+        parseTrackUrl(Uri.parse(oneSegment), oneSegment),
+        isNull,
+      );
+    });
+
+    test('returns null for unsupported URI schemes', () {
+      const ftp = 'ftp://example.com/de/aaaa0015/00015';
+      const file = 'file:///de/aaaa0015/00015';
+
+      expect(parseTrackUrl(Uri.parse(ftp), ftp), isNull);
+      expect(parseTrackUrl(Uri.parse(file), file), isNull);
     });
   });
 }
