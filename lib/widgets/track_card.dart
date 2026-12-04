@@ -1,4 +1,5 @@
 import 'dart:math';
+import 'dart:typed_data';
 import 'package:material_ui/material_ui.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
@@ -38,6 +39,7 @@ class TrackCard extends StatefulWidget {
   final int? year;
   final String gamePack;
   final String trackNumber;
+  final Uint8List? imageBytes;
   final double size;
 
   const TrackCard({
@@ -48,6 +50,7 @@ class TrackCard extends StatefulWidget {
     this.year,
     required this.gamePack,
     required this.trackNumber,
+    this.imageBytes,
     this.size = 200,
   });
 
@@ -128,10 +131,26 @@ class _TrackCardState extends State<TrackCard>
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          _QrCodeView(
-                            data: widget.data,
-                            size: widget.size * 0.68,
-                          ),
+                          if (widget.imageBytes != null)
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(12),
+                              child: Image.memory(
+                                widget.imageBytes!,
+                                width: widget.size * 0.82,
+                                height: widget.size * 0.82,
+                                fit: BoxFit.cover,
+                                errorBuilder: (context, error, stackTrace) =>
+                                    _QrCodeView(
+                                  data: widget.data,
+                                  size: widget.size * 0.68,
+                                ),
+                              ),
+                            )
+                          else
+                            _QrCodeView(
+                              data: widget.data,
+                              size: widget.size * 0.68,
+                            ),
                           const SizedBox(height: 8),
                           Text(
                             '${widget.gamePack} · #${widget.trackNumber}',

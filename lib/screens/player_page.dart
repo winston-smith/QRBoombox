@@ -297,6 +297,9 @@ class _PlayerPageState extends State<PlayerPage> {
           artist: _tags?.artist,
           title: _tags?.title,
           year: _tags?.year?.year,
+          imageBytes: _tags?.pictures.isNotEmpty == true
+              ? _tags!.pictures.first.bytes
+              : null,
         ),
         const SizedBox(height: 32),
         FilledButton.tonalIcon(
