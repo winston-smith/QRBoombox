@@ -73,7 +73,6 @@ void main() {
 
         // Main actions
         expect(find.byKey(const Key('scanQRButton')), findsOneWidget);
-        expect(find.byKey(const Key('enterURLButton')), findsOneWidget);
         expect(find.byKey(const Key('mediaFolderSetupButton')), findsOneWidget);
       });
 

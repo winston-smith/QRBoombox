@@ -150,42 +150,6 @@ class _HomePageState extends State<HomePage> {
     if (result != null && mounted) _handleUrl(result);
   }
 
-  void _showUrlDialog() {
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Enter URL'),
-        content: TextField(
-          controller: _urlController,
-          decoration: const InputDecoration(
-            labelText: 'URL',
-            hintText: 'example.com/de/aaaa0015/00015',
-            border: OutlineInputBorder(),
-          ),
-          autofocus: true,
-          onSubmitted: (_) => _submitDialog(ctx),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => _submitDialog(ctx),
-            child: const Text('OK'),
-          ),
-        ],
-      ),
-    );
-  }
-
-  void _submitDialog(BuildContext ctx) {
-    final url = _urlController.text.trim();
-    _urlController.clear();
-    Navigator.pop(ctx);
-    if (url.isNotEmpty) _handleUrl(url);
-  }
-
   Future<void> _scanAudiopack() async {
     final result = await Navigator.push<String>(
       context,
@@ -304,19 +268,6 @@ class _HomePageState extends State<HomePage> {
                   icon: const Icon(Icons.qr_code_scanner),
                   label: const Text('Scan QR Code'),
                   style: FilledButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 12),
-              SizedBox(
-                width: double.infinity,
-                child: OutlinedButton.icon(
-                  key: const Key('enterURLButton'),
-                  onPressed: _showUrlDialog,
-                  icon: const Icon(Icons.edit),
-                  label: const Text('Enter URL manually'),
-                  style: OutlinedButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 16),
                   ),
                 ),
