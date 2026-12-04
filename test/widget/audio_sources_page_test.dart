@@ -88,9 +88,9 @@ void main() {
     await tester.pumpWidget(createPage());
     await tester.pumpAndSettle();
 
-    expect(find.text('Activate'), findsOneWidget);
+    expect(find.text('Activate'), findsNothing);
 
-    await tester.tap(find.text('Activate'));
+    await tester.tap(find.text('Mozart'));
     await tester.pumpAndSettle();
 
     expect(

@@ -276,33 +276,34 @@ class _AudioSourcesPageState extends State<AudioSourcesPage> {
               else
                 ...sources.installedPacks.map((pack) {
                   final isActive = _isActivePack(sources.activeSource, pack.id);
+                  final colorScheme = Theme.of(context).colorScheme;
 
                   return Card(
                     child: ListTile(
+                      onTap: () {
+                        if (!isActive) {
+                          _activate(
+                            InstalledPackMediaSource(packId: pack.id),
+                          );
+                        }
+                      },
                       title: Text(pack.name),
                       subtitle: Text(pack.id),
-                      trailing: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (isActive)
-                            const _ActiveLabel()
-                          else
-                            TextButton(
-                              onPressed: () => _activate(
-                                InstalledPackMediaSource(packId: pack.id),
-                              ),
-                              child: const Text('Activate'),
-                            ),
-                          IconButton(
-                            tooltip: 'Remove pack',
-                            icon: const Icon(Icons.delete_outline),
-                            onPressed: () => _removePack(pack.id, pack.name),
-                          ),
-                        ],
-                      ),
                       leading: isActive
                           ? const Icon(Icons.check_circle, color: Colors.green)
                           : const Icon(Icons.library_music),
+                      trailing: IconButton(
+                        tooltip: 'Remove pack',
+                        icon: const Icon(Icons.delete_outline),
+                        style: IconButton.styleFrom(
+                          foregroundColor: colorScheme.error,
+                          side: BorderSide(color: colorScheme.error),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                        ),
+                        onPressed: () => _removePack(pack.id, pack.name),
+                      ),
                     ),
                   );
                 }),
@@ -320,9 +321,15 @@ class _AudioSourcesPageState extends State<AudioSourcesPage> {
                   final directory = source.directory;
                   final isActive =
                       _isActiveDirectory(sources.activeSource, directory);
+                  final colorScheme = Theme.of(context).colorScheme;
 
                   return Card(
                     child: ListTile(
+                      onTap: () {
+                        if (!isActive) {
+                          _activate(source);
+                        }
+                      },
                       leading: isActive
                           ? const Icon(Icons.check_circle, color: Colors.green)
                           : const Icon(Icons.folder_outlined),
@@ -332,22 +339,17 @@ class _AudioSourcesPageState extends State<AudioSourcesPage> {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
-                      trailing: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (isActive)
-                            const _ActiveLabel()
-                          else
-                            TextButton(
-                              onPressed: () => _activate(source),
-                              child: const Text('Activate'),
-                            ),
-                          IconButton(
-                            tooltip: 'Remove directory',
-                            icon: const Icon(Icons.close),
-                            onPressed: () => _removeDirectory(directory),
+                      trailing: IconButton(
+                        tooltip: 'Remove directory',
+                        icon: const Icon(Icons.close),
+                        style: IconButton.styleFrom(
+                          foregroundColor: colorScheme.error,
+                          side: BorderSide(color: colorScheme.error),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
                           ),
-                        ],
+                        ),
+                        onPressed: () => _removeDirectory(directory),
                       ),
                     ),
                   );
@@ -418,18 +420,6 @@ class _EmptySectionMessage extends StatelessWidget {
         message,
         style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
       ),
-    );
-  }
-}
-
-class _ActiveLabel extends StatelessWidget {
-  const _ActiveLabel();
-
-  @override
-  Widget build(BuildContext context) {
-    return const Chip(
-      label: Text('Active'),
-      visualDensity: VisualDensity.compact,
     );
   }
 }
