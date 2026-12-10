@@ -12,11 +12,13 @@ class RemoveInstalledPackUseCase {
   });
 
   Future<void> execute(String packId) async {
-    final activeSource = await mediaSourceRepository.getActive();
+    final activeSources = await mediaSourceRepository.getActive();
 
-    if (activeSource is InstalledPackMediaSource &&
-        activeSource.packId == packId) {
-      await mediaSourceRepository.deactivate();
+    for (final source in activeSources) {
+      if (source is InstalledPackMediaSource &&
+          source.packId == packId) {
+        await mediaSourceRepository.deactivate(source);
+      }
     }
 
     await installedPackRepository.delete(packId);

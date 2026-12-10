@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:qr_jukebox/application/use_cases/activate_pack_use_case.dart';
+import 'package:qr_jukebox/application/use_cases/process_scanned_url_use_case.dart';
 import 'package:qr_jukebox/domain/entities/media_source.dart';
 import 'package:qr_jukebox/domain/repositories/installed_pack_repository.dart';
 import 'package:qr_jukebox/domain/repositories/media_source_repository.dart';
@@ -9,7 +10,6 @@ import 'package:path/path.dart' as path;
 import 'package:qr_jukebox/screens/scanner_page.dart';
 import 'package:qr_jukebox/screens/settings_page.dart';
 import 'package:qr_jukebox/screens/player_page.dart';
-import 'package:qr_jukebox/utils/url_parser.dart';
 
 typedef AudioSourcesPageFactory = Widget Function({
   required Future<void> Function() onScanAudiopack,
@@ -17,14 +17,17 @@ typedef AudioSourcesPageFactory = Widget Function({
 
 class HomePage extends StatefulWidget {
   final SharedPreferences prefs;
+  final ProcessScannedUrlUseCase processScannedUrlUseCase;
   final MediaSourceRepository mediaSourceRepository;
   final InstalledPackRepository installedPackRepository;
   final ActivatePackUseCase activatePackUseCase;
   final AudioSourcesPageFactory createAudioSourcesPage;
+  
 
   const HomePage({
     super.key,
     required this.prefs,
+    required this.processScannedUrlUseCase,
     required this.mediaSourceRepository,
     required this.installedPackRepository,
     required this.activatePackUseCase,
@@ -66,9 +69,6 @@ class _HomePageState extends State<HomePage> {
           mediaRoot = pack.directory;
           mediaSourceName = pack.name;
         }
-
-      case null:
-        break;
     }
 
     if (!mounted) return;
@@ -85,66 +85,75 @@ class _HomePageState extends State<HomePage> {
     super.dispose();
   }
 
-  Future<void> _handleUrl(String url) async {
-    final parsed = parseUrl(url);
-
-    if (parsed == null) {
-      _snack('Invalid URL format');
-      return;
-    }
-
-    if (parsed is ParsedPack) {
-      setState(() => _isInstallingPack = true);
-
-      try {
-        final installedPack =
-            await widget.activatePackUseCase.execute(parsed.data);
-
-        if (!mounted) return;
-
-        _snack('Pack "${installedPack.name}" activated');
-        await _loadMediaSource();
-      } catch (error) {
-        if (!mounted) return;
-        _snack('Could not install pack: $error');
-      } finally {
-        if (mounted) {
-          setState(() => _isInstallingPack = false);
-        }
-      }
-
-      return;
-    }
-
-    if (_mediaRoot.isEmpty) {
-      _snack('Please set the media folder in settings first.');
-      return;
-    }
-
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => PlayerPage(
-          parsed: (parsed as ParsedTrack).data,
-          mediaRoot: _mediaRoot,
-          prefs: widget.prefs,
-        ),
-      ),
-    );
-  }
-
   void _snack(String msg) {
     if (!mounted) return;
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text(msg)));
   }
 
-  void _startScanner() async {
+  Future<void> _startScanner() async {
     final result = await Navigator.push<String>(
       context,
       MaterialPageRoute(builder: (_) => const ScannerPage()),
     );
-    if (result != null && mounted) _handleUrl(result);
+
+    if (result == null || !mounted) return;
+
+    await _processUrl(result);
+  }
+
+  Future<void> _processUrl(String url) async {
+    try {
+      final outcome = await widget.processScannedUrlUseCase.execute(
+        url,
+        onPackInstallationChanged: (isInstalling) {
+          if (mounted) {
+            setState(() => _isInstallingPack = isInstalling);
+          }
+        },
+      );
+
+      if (!mounted) return;
+
+      _handleScanOutcome(outcome);
+
+      if (outcome is PackActivated) {
+        await _loadMediaSource();
+      }
+    } catch (error) {
+      if (!mounted) return;
+
+      _snack('Audiopack konnte nicht installiert werden: $error');
+    }
+  }
+
+  void _handleScanOutcome(ScanOutcome outcome) {
+    switch (outcome) {
+      case TrackResolved(:final file, :final parsed):
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => PlayerPage(
+            file: file,
+            prefs: widget.prefs,
+            processScannedUrlUseCase: widget.processScannedUrlUseCase,
+            trackId: parsed.trackId.toString(),
+            gameName: parsed.folders.isNotEmpty
+                ? parsed.folders.last
+                : null,
+          ),
+          ),
+        );
+
+      case PackActivated(:final pack):
+        _snack('Audiopack "${pack.name}" aktiviert.');
+
+      case InvalidUrl():
+        _snack('Ungültiges URL-Format.');
+
+      case TrackNotFound():
+        _snack('Kein passender Audiotrack gefunden.');
+    }
   }
 
   void _showUrlDialog() {
@@ -180,7 +189,10 @@ class _HomePageState extends State<HomePage> {
     final url = _urlController.text.trim();
     _urlController.clear();
     Navigator.pop(ctx);
-    if (url.isNotEmpty) _handleUrl(url);
+
+    if (url.isNotEmpty) {
+      _processUrl(url);
+    }
   }
 
   Future<void> _scanAudiopack() async {
@@ -189,9 +201,9 @@ class _HomePageState extends State<HomePage> {
       MaterialPageRoute(builder: (_) => const ScannerPage()),
     );
 
-    if (result != null && mounted) {
-      await _handleUrl(result);
-    }
+    if (result == null || !mounted) return;
+
+    await _processUrl(result);
   }
 
   Future<void> _openSettings() async {

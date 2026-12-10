@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:qr_jukebox/application/use_cases/activate_media_source_use_case.dart';
 import 'package:qr_jukebox/application/use_cases/add_custom_directory_use_case.dart';
+import 'package:qr_jukebox/application/use_cases/deactivate_media_source_use_case.dart';
 import 'package:qr_jukebox/application/use_cases/load_audio_sources_use_case.dart';
 import 'package:qr_jukebox/application/use_cases/remove_custom_directory_use_case.dart';
 import 'package:qr_jukebox/application/use_cases/remove_installed_pack_use_case.dart';
@@ -10,6 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 class AudioSourcesPage extends StatefulWidget {
   final LoadAudioSourcesUseCase loadAudioSources;
   final ActivateMediaSourceUseCase activateMediaSource;
+  final DeactivateMediaSourceUseCase deactivateMediaSource;
   final AddCustomDirectoryUseCase addCustomDirectory;
   final RemoveCustomDirectoryUseCase removeCustomDirectory;
   final RemoveInstalledPackUseCase removeInstalledPack;
@@ -27,6 +29,7 @@ class AudioSourcesPage extends StatefulWidget {
     super.key,
     required this.loadAudioSources,
     required this.activateMediaSource,
+    required this.deactivateMediaSource,
     required this.addCustomDirectory,
     required this.removeCustomDirectory,
     required this.removeInstalledPack,
@@ -67,6 +70,15 @@ class _AudioSourcesPageState extends State<AudioSourcesPage> {
     }
   }
 
+  bool _isActive(MediaSource source, List<MediaSource> activeSources) {
+    return activeSources.contains(source);
+  }
+
+  Future<void> _deactivate(MediaSource source) async {
+    await widget.deactivateMediaSource.execute(source);
+    await _refresh();
+  }
+  
   Future<void> _addDirectory() async {
     final showInfo = widget.prefs.getBool(_showFolderStructureKey) ?? true;
 
@@ -86,6 +98,11 @@ class _AudioSourcesPageState extends State<AudioSourcesPage> {
 
     if (directory != null) {
       await widget.addCustomDirectory.execute(directory);
+
+      await widget.activateMediaSource.execute(
+        CustomDirectoryMediaSource(directory: directory),
+      );
+
       await _refresh();
     }
   }
@@ -146,16 +163,6 @@ class _AudioSourcesPageState extends State<AudioSourcesPage> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text('$message: $error')),
     );
-  }
-
-  bool _isActivePack(MediaSource? activeSource, String packId) {
-    return activeSource is InstalledPackMediaSource &&
-        activeSource.packId == packId;
-  }
-
-  bool _isActiveDirectory(MediaSource? activeSource, String directory) {
-    return activeSource is CustomDirectoryMediaSource &&
-        activeSource.directory == directory;
   }
 
   Future<bool?> _showFolderStructureDialog() async {
@@ -275,39 +282,54 @@ class _AudioSourcesPageState extends State<AudioSourcesPage> {
                 )
               else
                 ...sources.installedPacks.map((pack) {
-                  final isActive = _isActivePack(sources.activeSource, pack.id);
+                  final source = InstalledPackMediaSource(packId: pack.id);
+                  final isActive = _isActive(source, sources.activeSources);
                   final colorScheme = Theme.of(context).colorScheme;
 
                   return Card(
                     child: ListTile(
-                      onTap: () {
-                        if (!isActive) {
-                          _activate(
-                            InstalledPackMediaSource(packId: pack.id),
-                          );
-                        }
-                      },
+                      leading: const Icon(Icons.library_music),
                       title: Text(pack.name),
                       subtitle: Text(pack.id),
-                      leading: isActive
-                          ? const Icon(Icons.check_circle, color: Colors.green)
-                          : const Icon(Icons.library_music),
-                      trailing: IconButton(
-                        tooltip: 'Remove pack',
-                        icon: const Icon(Icons.delete_outline),
-                        style: IconButton.styleFrom(
-                          foregroundColor: colorScheme.error,
-                          side: BorderSide(color: colorScheme.error),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(8),
+                      trailing: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          IconButton(
+                            tooltip: isActive
+                                ? 'Deactivate pack'
+                                : 'Activate pack',
+                            icon: Icon(
+                              isActive
+                                  ? Icons.check_circle
+                                  : Icons.add_circle_outline,
+                              color: isActive
+                                  ? Colors.green
+                                  : colorScheme.onSurfaceVariant,
+                            ),
+                            onPressed: () {
+                              if (isActive) {
+                                _deactivate(source);
+                              } else {
+                                _activate(source);
+                              }
+                            },
                           ),
-                        ),
-                        onPressed: () => _removePack(pack.id, pack.name),
+                          IconButton(
+                            tooltip: 'Remove pack',
+                            icon: const Icon(Icons.delete_outline),
+                            style: IconButton.styleFrom(
+                              foregroundColor: colorScheme.error,
+                            ),
+                            onPressed: () => _removePack(pack.id, pack.name),
+                          ),
+                        ],
                       ),
                     ),
                   );
                 }),
+
               const SizedBox(height: 20),
+
               _SectionHeader(
                 title: 'Custom Directories',
                 subtitle: 'Your own audio folders',
@@ -317,52 +339,70 @@ class _AudioSourcesPageState extends State<AudioSourcesPage> {
                   message: 'No custom directories added yet.',
                 )
               else
-                ...sources.customDirectories.map((source) {
-                  final directory = source.directory;
+                ...sources.customDirectories.map((directorySource) {
+                  final directory = directorySource.directory;
                   final isActive =
-                      _isActiveDirectory(sources.activeSource, directory);
+                      _isActive(directorySource, sources.activeSources);
                   final colorScheme = Theme.of(context).colorScheme;
 
                   return Card(
                     child: ListTile(
-                      onTap: () {
-                        if (!isActive) {
-                          _activate(source);
-                        }
-                      },
-                      leading: isActive
-                          ? const Icon(Icons.check_circle, color: Colors.green)
-                          : const Icon(Icons.folder_outlined),
+                      leading: const Icon(Icons.folder_outlined),
                       title: Text(_directoryName(directory)),
                       subtitle: Text(
                         directory,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
-                      trailing: IconButton(
-                        tooltip: 'Remove directory',
-                        icon: const Icon(Icons.close),
-                        style: IconButton.styleFrom(
-                          foregroundColor: colorScheme.error,
-                          side: BorderSide(color: colorScheme.error),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(8),
+                      trailing: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          IconButton(
+                            tooltip: isActive
+                                ? 'Deactivate directory'
+                                : 'Activate directory',
+                            icon: Icon(
+                              isActive
+                                  ? Icons.check_circle
+                                  : Icons.add_circle_outline,
+                              color: isActive
+                                  ? Colors.green
+                                  : colorScheme.onSurfaceVariant,
+                            ),
+                            onPressed: () {
+                              if (isActive) {
+                                _deactivate(directorySource);
+                              } else {
+                                _activate(directorySource);
+                              }
+                            },
                           ),
-                        ),
-                        onPressed: () => _removeDirectory(directory),
+                          IconButton(
+                            tooltip: 'Remove directory',
+                            icon: const Icon(Icons.close),
+                            style: IconButton.styleFrom(
+                              foregroundColor: colorScheme.error,
+                            ),
+                            onPressed: () => _removeDirectory(directory),
+                          ),
+                        ],
                       ),
                     ),
                   );
                 }),
+
               const SizedBox(height: 24),
+
               const _SectionHeader(title: 'Add Audio Source'),
               const SizedBox(height: 8),
+
               FilledButton.icon(
                 onPressed: _scanAudiopack,
                 icon: const Icon(Icons.qr_code_scanner),
                 label: const Text('Scan Audiopack Code'),
               ),
               const SizedBox(height: 8),
+
               OutlinedButton.icon(
                 onPressed: _addDirectory,
                 icon: const Icon(Icons.create_new_folder_outlined),

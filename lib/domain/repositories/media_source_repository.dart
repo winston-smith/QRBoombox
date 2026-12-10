@@ -1,9 +1,9 @@
 import 'package:qr_jukebox/domain/entities/media_source.dart';
 
 abstract interface class MediaSourceRepository {
-  Future<MediaSource?> getActive();
+  Future<List<MediaSource>> getActive();
 
   Future<void> activate(MediaSource source);
 
-  Future<void> deactivate();
+  Future<void> deactivate(MediaSource source);
 }

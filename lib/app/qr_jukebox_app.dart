@@ -7,9 +7,12 @@ import 'package:path_provider/path_provider.dart';
 import 'package:qr_jukebox/application/use_cases/activate_media_source_use_case.dart';
 import 'package:qr_jukebox/application/use_cases/activate_pack_use_case.dart';
 import 'package:qr_jukebox/application/use_cases/add_custom_directory_use_case.dart';
+import 'package:qr_jukebox/application/use_cases/deactivate_media_source_use_case.dart';
 import 'package:qr_jukebox/application/use_cases/load_audio_sources_use_case.dart';
+import 'package:qr_jukebox/application/use_cases/process_scanned_url_use_case.dart';
 import 'package:qr_jukebox/application/use_cases/remove_custom_directory_use_case.dart';
 import 'package:qr_jukebox/application/use_cases/remove_installed_pack_use_case.dart';
+import 'package:qr_jukebox/application/use_cases/resolve_track_use_case.dart';
 import 'package:qr_jukebox/domain/repositories/custom_directory_repository.dart';
 import 'package:qr_jukebox/domain/repositories/installed_pack_repository.dart';
 import 'package:qr_jukebox/domain/repositories/media_source_repository.dart';
@@ -21,6 +24,7 @@ import 'package:qr_jukebox/infrastructure/default_pack_install_service.dart';
 import 'package:qr_jukebox/infrastructure/http_client_pack_download_service.dart';
 import 'package:qr_jukebox/screens/audio_sources_page.dart';
 import 'package:qr_jukebox/screens/home_page.dart';
+import 'package:qr_jukebox/services/track_finder.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class QRJukeboxApp extends StatefulWidget {
@@ -48,9 +52,12 @@ class QRJukeboxAppState extends State<QRJukeboxApp> {
   late final ActivatePackUseCase _activatePackUseCase;
   late final LoadAudioSourcesUseCase _loadAudioSourcesUseCase;
   late final ActivateMediaSourceUseCase _activateMediaSourceUseCase;
+  late final DeactivateMediaSourceUseCase _deactivateMediaSourceUseCase;
   late final AddCustomDirectoryUseCase _addCustomDirectoryUseCase;
+  late final ProcessScannedUrlUseCase _processScannedUrlUseCase;
   late final RemoveCustomDirectoryUseCase _removeCustomDirectoryUseCase;
   late final RemoveInstalledPackUseCase _removeInstalledPackUseCase;
+  late final ResolveTrackUseCase _resolveTrackUseCase;
 
   bool _dependenciesReady = false;
 
@@ -107,8 +114,23 @@ class QRJukeboxAppState extends State<QRJukeboxApp> {
       mediaSourceRepository: _mediaSourceRepository,
     );
 
+    _deactivateMediaSourceUseCase = DeactivateMediaSourceUseCase(
+      mediaSourceRepository: _mediaSourceRepository,
+    );
+
     _addCustomDirectoryUseCase = AddCustomDirectoryUseCase(
       customDirectoryRepository: _customDirectoryRepository,
+    );
+
+    _resolveTrackUseCase = ResolveTrackUseCase(
+      mediaSourceRepository: _mediaSourceRepository,
+      installedPackRepository: _installedPackRepository,
+      trackFileFinder: findTrackFile
+    );
+
+    _processScannedUrlUseCase = ProcessScannedUrlUseCase(
+      resolveTrackUseCase: _resolveTrackUseCase,
+      activatePackUseCase: _activatePackUseCase
     );
 
     _removeCustomDirectoryUseCase = RemoveCustomDirectoryUseCase(
@@ -236,6 +258,7 @@ class QRJukeboxAppState extends State<QRJukeboxApp> {
           themeMode: themeMode,
           home: HomePage(
             prefs: widget.prefs,
+            processScannedUrlUseCase: _processScannedUrlUseCase,
             mediaSourceRepository: _mediaSourceRepository,
             installedPackRepository: _installedPackRepository,
             activatePackUseCase: _activatePackUseCase,
@@ -245,6 +268,7 @@ class QRJukeboxAppState extends State<QRJukeboxApp> {
                 AudioSourcesPage(
               loadAudioSources: _loadAudioSourcesUseCase,
               activateMediaSource: _activateMediaSourceUseCase,
+              deactivateMediaSource: _deactivateMediaSourceUseCase,
               addCustomDirectory: _addCustomDirectoryUseCase,
               removeCustomDirectory: _removeCustomDirectoryUseCase,
               removeInstalledPack: _removeInstalledPackUseCase,

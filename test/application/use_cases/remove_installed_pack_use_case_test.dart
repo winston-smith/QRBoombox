@@ -12,6 +12,8 @@ void main() {
   late RemoveInstalledPackUseCase useCase;
 
   const testPackId = 'testpack';
+  const otherPackId = 'mozart';
+  const directory = '/home/user/Music';
 
   setUp(() {
     installedPackRepository = FakeInstalledPackRepository();
@@ -23,43 +25,88 @@ void main() {
     );
   });
 
-  test('deactivates an installed pack before removing it', () async {
-    mediaSourceRepository.activeSource =
-        const InstalledPackMediaSource(packId: testPackId);
+  test('deactivates the pack and removes it', () async {
+    final source = const InstalledPackMediaSource(
+      packId: testPackId,
+    );
+
+    mediaSourceRepository.activeSources.add(source);
 
     await useCase.execute(testPackId);
 
     expect(mediaSourceRepository.deactivateCalls, 1);
-    expect(mediaSourceRepository.activeSource, isNull);
-    expect(await installedPackRepository.getById('testpack'), isNull);
+    expect(mediaSourceRepository.activeSources, isEmpty);
+    expect(await installedPackRepository.getById(testPackId), isNull);
   });
 
-  test('does not deactivate a different active directory', () async {
-    mediaSourceRepository.activeSource =
-        const CustomDirectoryMediaSource(directory: '/home/user/Other');
+  test('preserves other active sources when removing a pack', () async {
+    const directorySource = CustomDirectoryMediaSource(
+      directory: directory,
+    );
+
+    mediaSourceRepository.activeSources.addAll([
+      const InstalledPackMediaSource(packId: testPackId),
+      directorySource,
+    ]);
+
+    await useCase.execute(testPackId);
+
+    expect(mediaSourceRepository.deactivateCalls, 1);
+    expect(
+      mediaSourceRepository.activeSources,
+      equals([directorySource]),
+    );
+    expect(await installedPackRepository.getById(testPackId), isNull);
+  });
+
+  test('does not deactivate a different active pack', () async {
+    const otherPack = InstalledPackMediaSource(
+      packId: otherPackId,
+    );
+
+    mediaSourceRepository.activeSources.add(otherPack);
 
     await useCase.execute(testPackId);
 
     expect(mediaSourceRepository.deactivateCalls, 0);
-    expect(mediaSourceRepository.activeSource, isNotNull);
-    expect(await installedPackRepository.getById(testPackId), null);
+    expect(
+      mediaSourceRepository.activeSources,
+      equals([otherPack]),
+    );
+    expect(await installedPackRepository.getById(testPackId), isNull);
   });
 
-  test('does not deactivate an active installed pack', () async {
-    mediaSourceRepository.activeSource =
-        const InstalledPackMediaSource(packId: 'mozart');
+  test('preserves an active directory when removing a pack', () async {
+    const directorySource = CustomDirectoryMediaSource(
+      directory: directory,
+    );
+
+    mediaSourceRepository.activeSources.add(directorySource);
 
     await useCase.execute(testPackId);
 
     expect(mediaSourceRepository.deactivateCalls, 0);
-    expect(mediaSourceRepository.activeSource, isA<InstalledPackMediaSource>());
+    expect(
+      mediaSourceRepository.activeSources,
+      equals([directorySource]),
+    );
+    expect(await installedPackRepository.getById(testPackId), isNull);
   });
 
-  test('removes an unknown directory without deactivating the source',
-      () async {
+  test('removes an unknown pack without deactivating any source', () async {
+    const directorySource = CustomDirectoryMediaSource(
+      directory: directory,
+    );
+
+    mediaSourceRepository.activeSources.add(directorySource);
+
     await useCase.execute(testPackId);
 
     expect(mediaSourceRepository.deactivateCalls, 0);
+    expect(
+      mediaSourceRepository.activeSources,
+      equals([directorySource]),
+    );
     expect(await installedPackRepository.getById(testPackId), isNull);
   });
 }

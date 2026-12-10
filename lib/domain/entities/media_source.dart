@@ -8,6 +8,19 @@ class CustomDirectoryMediaSource extends MediaSource {
   const CustomDirectoryMediaSource({
     required this.directory,
   });
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        other is CustomDirectoryMediaSource &&
+            other.directory == directory;
+  }
+
+  @override
+  int get hashCode => Object.hash(
+        runtimeType,
+        directory,
+      );
 }
 
 class InstalledPackMediaSource extends MediaSource {
@@ -16,4 +29,17 @@ class InstalledPackMediaSource extends MediaSource {
   const InstalledPackMediaSource({
     required this.packId,
   });
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        other is InstalledPackMediaSource &&
+            other.packId == packId;
+  }
+
+  @override
+  int get hashCode => Object.hash(
+        runtimeType,
+        packId,
+      );
 }

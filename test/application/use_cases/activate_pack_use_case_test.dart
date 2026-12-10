@@ -47,11 +47,13 @@ void main() {
     expect(result, installedPack);
     expect(packInstallService.installCalls, 0);
     expect(
-      mediaSourceRepository.activeSource,
-      isA<InstalledPackMediaSource>().having(
-        (source) => source.packId,
-        'packId',
-        'testpack',
+      mediaSourceRepository.activeSources,
+      contains(
+        isA<InstalledPackMediaSource>().having(
+          (source) => source.packId,
+          'packId',
+          'testpack',
+        ),
       ),
     );
   });
@@ -71,11 +73,13 @@ void main() {
     expect(packInstallService.lastPassword, parsedPack.password);
 
     expect(
-      mediaSourceRepository.activeSource,
-      isA<InstalledPackMediaSource>().having(
-        (source) => source.packId,
-        'packId',
-        'testpack',
+      mediaSourceRepository.activeSources,
+      contains(
+        isA<InstalledPackMediaSource>().having(
+          (source) => source.packId,
+          'packId',
+          'testpack',
+        ),
       ),
     );
   });
@@ -89,6 +93,6 @@ void main() {
       throwsA(same(error)),
     );
 
-    expect(mediaSourceRepository.activeSource, isNull);
+    expect(mediaSourceRepository.activeSources, isEmpty);
   });
 }

@@ -12,11 +12,13 @@ class RemoveCustomDirectoryUseCase {
   });
 
   Future<void> execute(String directory) async {
-    final activeSource = await mediaSourceRepository.getActive();
+    final activeSources = await mediaSourceRepository.getActive();
 
-    if (activeSource is CustomDirectoryMediaSource &&
-        activeSource.directory == directory) {
-      await mediaSourceRepository.deactivate();
+    for (final source in activeSources) {
+      if (source is CustomDirectoryMediaSource &&
+          source.directory == directory) {
+        await mediaSourceRepository.deactivate(source);
+      }
     }
 
     await customDirectoryRepository.remove(directory);

@@ -7,12 +7,12 @@ import 'package:qr_jukebox/domain/repositories/media_source_repository.dart';
 class AudioSources {
   final List<InstalledPack> installedPacks;
   final List<CustomDirectoryMediaSource> customDirectories;
-  final MediaSource? activeSource;
+  final List<MediaSource> activeSources;
 
   const AudioSources({
     required this.installedPacks,
     required this.customDirectories,
-    required this.activeSource,
+    required this.activeSources,
   });
 }
 
@@ -35,7 +35,7 @@ class LoadAudioSourcesUseCase {
     return AudioSources(
       installedPacks: installedPacks,
       customDirectories: customDirectories,
-      activeSource: activeSource,
+      activeSources: activeSource,
     );
   }
 }
