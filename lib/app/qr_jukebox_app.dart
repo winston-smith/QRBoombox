@@ -24,6 +24,9 @@ import 'package:qr_jukebox/infrastructure/default_pack_install_service.dart';
 import 'package:qr_jukebox/infrastructure/http_client_pack_download_service.dart';
 import 'package:qr_jukebox/screens/audio_sources_page.dart';
 import 'package:qr_jukebox/screens/home_page.dart';
+import 'package:qr_jukebox/screens/player_page.dart';
+import 'package:qr_jukebox/screens/scanner_page.dart';
+import 'package:qr_jukebox/screens/settings_page.dart';
 import 'package:qr_jukebox/services/track_finder.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -58,6 +61,8 @@ class QRJukeboxAppState extends State<QRJukeboxApp> {
   late final RemoveCustomDirectoryUseCase _removeCustomDirectoryUseCase;
   late final RemoveInstalledPackUseCase _removeInstalledPackUseCase;
   late final ResolveTrackUseCase _resolveTrackUseCase;
+
+  final _scaffoldMessengerKey = GlobalKey<ScaffoldMessengerState>();
 
   bool _dependenciesReady = false;
 
@@ -186,6 +191,42 @@ class QRJukeboxAppState extends State<QRJukeboxApp> {
     );
   }
 
+  Future<void> _scanAudiopack() async {
+    final result = await Navigator.push<String>(
+      context,
+      MaterialPageRoute(builder: (_) => const ScannerPage()),
+    );
+
+    if (result == null || !mounted) return;
+
+    try {
+      final outcome = await _processScannedUrlUseCase.execute(result);
+
+      if (!mounted) return;
+
+      final message = switch (outcome) {
+        PackActivated(:final pack) =>
+          'Audiopack "${pack.name}" aktiviert.',
+        TrackResolved() =>
+          'Das ist ein Track-QR-Code, kein Audiopack-Code.',
+        InvalidUrl() =>
+          'Ungültiges Audiopack-QR-Format.',
+        TrackNotFound() =>
+          'Kein passender Audiotrack gefunden.',
+      };
+
+      _scaffoldMessengerKey.currentState?.showSnackBar(
+        SnackBar(content: Text(message)),
+      );
+    } catch (error) {
+      if (!mounted) return;
+
+      _scaffoldMessengerKey.currentState?.showSnackBar(
+        SnackBar(content: Text('Audiopack konnte nicht installiert werden: $error')),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     if (!_dependenciesReady) {
@@ -245,6 +286,7 @@ class QRJukeboxAppState extends State<QRJukeboxApp> {
         return MaterialApp(
           title: 'QR Jukebox',
           debugShowCheckedModeBanner: false,
+          scaffoldMessengerKey: _scaffoldMessengerKey,
           theme: ThemeData(
             colorScheme: lightColorScheme,
             useMaterial3: true,
@@ -259,23 +301,32 @@ class QRJukeboxAppState extends State<QRJukeboxApp> {
           home: HomePage(
             prefs: widget.prefs,
             processScannedUrlUseCase: _processScannedUrlUseCase,
-            mediaSourceRepository: _mediaSourceRepository,
-            installedPackRepository: _installedPackRepository,
-            activatePackUseCase: _activatePackUseCase,
-            createAudioSourcesPage: ({
-              required onScanAudiopack,
-            }) =>
-                AudioSourcesPage(
-              loadAudioSources: _loadAudioSourcesUseCase,
-              activateMediaSource: _activateMediaSourceUseCase,
-              deactivateMediaSource: _deactivateMediaSourceUseCase,
-              addCustomDirectory: _addCustomDirectoryUseCase,
-              removeCustomDirectory: _removeCustomDirectoryUseCase,
-              removeInstalledPack: _removeInstalledPackUseCase,
-              onScanAudiopack: onScanAudiopack,
-              // ignore: deprecated_member_use
-              pickDirectory: () => FilePicker.getDirectoryPath(),
+            loadAudioSourcesUseCase: _loadAudioSourcesUseCase,
+            createSettingsPage: () => SettingsPage(
               prefs: widget.prefs,
+              createAudioSourcesPage: () => AudioSourcesPage(
+                loadAudioSources: _loadAudioSourcesUseCase,
+                activateMediaSource: _activateMediaSourceUseCase,
+                deactivateMediaSource: _deactivateMediaSourceUseCase,
+                addCustomDirectory: _addCustomDirectoryUseCase,
+                removeCustomDirectory: _removeCustomDirectoryUseCase,
+                removeInstalledPack: _removeInstalledPackUseCase,
+                onScanAudiopack: _scanAudiopack,
+                // ignore: deprecated_member_use
+                pickDirectory: () => FilePicker.getDirectoryPath(),
+                prefs: widget.prefs,
+              ),
+            ),
+            createPlayerPage: ({
+              required file,
+              required trackId,
+              gameName,
+            }) => PlayerPage(
+              file: file,
+              prefs: widget.prefs,
+              processScannedUrlUseCase: _processScannedUrlUseCase,
+              trackId: trackId,
+              gameName: gameName,
             ),
           ),
         );

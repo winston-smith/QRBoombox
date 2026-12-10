@@ -1,37 +1,28 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:qr_jukebox/application/use_cases/activate_pack_use_case.dart';
+import 'package:qr_jukebox/application/use_cases/load_audio_sources_use_case.dart';
 import 'package:qr_jukebox/application/use_cases/process_scanned_url_use_case.dart';
 import 'package:qr_jukebox/domain/entities/media_source.dart';
-import 'package:qr_jukebox/domain/repositories/installed_pack_repository.dart';
-import 'package:qr_jukebox/domain/repositories/media_source_repository.dart';
+import 'package:qr_jukebox/screens/settings_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:path/path.dart' as path;
 
 import 'package:qr_jukebox/screens/scanner_page.dart';
-import 'package:qr_jukebox/screens/settings_page.dart';
 import 'package:qr_jukebox/screens/player_page.dart';
-
-typedef AudioSourcesPageFactory = Widget Function({
-  required Future<void> Function() onScanAudiopack,
-});
 
 class HomePage extends StatefulWidget {
   final SharedPreferences prefs;
+  final LoadAudioSourcesUseCase loadAudioSourcesUseCase;
   final ProcessScannedUrlUseCase processScannedUrlUseCase;
-  final MediaSourceRepository mediaSourceRepository;
-  final InstalledPackRepository installedPackRepository;
-  final ActivatePackUseCase activatePackUseCase;
-  final AudioSourcesPageFactory createAudioSourcesPage;
-  
+  final SettingsPageFactory createSettingsPage;
+  final PlayerPageFactory createPlayerPage;
 
   const HomePage({
     super.key,
     required this.prefs,
+    required this.loadAudioSourcesUseCase,
     required this.processScannedUrlUseCase,
-    required this.mediaSourceRepository,
-    required this.installedPackRepository,
-    required this.activatePackUseCase,
-    required this.createAudioSourcesPage,
+    required this.createSettingsPage,
+    required this.createPlayerPage,
   });
 
   @override
@@ -40,42 +31,40 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   final _urlController = TextEditingController();
-  String _mediaRoot = '';
-  String? _mediaSourceName;
+  AudioSources? _audioSources;
+
+  List<MediaSource> get _activeSources =>
+      _audioSources?.activeSources ?? [];
+
+  bool get _hasActiveSources => _activeSources.isNotEmpty;
+
+  List<String> get _activeSourceNames => _activeSources.map((source) {
+    return switch (source) {
+      CustomDirectoryMediaSource(:final directory) =>
+        path.basename(directory),
+      InstalledPackMediaSource(:final packId) =>
+        _audioSources!.installedPacks
+            .where((pack) => pack.id == packId)
+            .map((pack) => pack.name)
+            .firstOrNull ?? packId,
+    };
+  }).toList();
 
   bool _isInstallingPack = false;
 
   @override
   void initState() {
     super.initState();
-    _loadMediaSource();
+    _loadAudioSources();
   }
 
-  Future<void> _loadMediaSource() async {
-    final source = await widget.mediaSourceRepository.getActive();
-
-    String mediaRoot = '';
-    String? mediaSourceName;
-
-    switch (source) {
-      case CustomDirectoryMediaSource(:final directory):
-        mediaRoot = directory;
-        mediaSourceName = path.basename(directory);
-
-      case InstalledPackMediaSource(:final packId):
-        final pack = await widget.installedPackRepository.getById(packId);
-
-        if (pack != null) {
-          mediaRoot = pack.directory;
-          mediaSourceName = pack.name;
-        }
-    }
+  Future<void> _loadAudioSources() async {
+    final audioSources = await widget.loadAudioSourcesUseCase.execute();
 
     if (!mounted) return;
 
     setState(() {
-      _mediaRoot = mediaRoot;
-      _mediaSourceName = mediaSourceName;
+      _audioSources = audioSources;
     });
   }
 
@@ -118,7 +107,7 @@ class _HomePageState extends State<HomePage> {
       _handleScanOutcome(outcome);
 
       if (outcome is PackActivated) {
-        await _loadMediaSource();
+        await _loadAudioSources();
       }
     } catch (error) {
       if (!mounted) return;
@@ -130,20 +119,18 @@ class _HomePageState extends State<HomePage> {
   void _handleScanOutcome(ScanOutcome outcome) {
     switch (outcome) {
       case TrackResolved(:final file, :final parsed):
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (_) => PlayerPage(
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => widget.createPlayerPage(
             file: file,
-            prefs: widget.prefs,
-            processScannedUrlUseCase: widget.processScannedUrlUseCase,
             trackId: parsed.trackId.toString(),
             gameName: parsed.folders.isNotEmpty
                 ? parsed.folders.last
                 : null,
           ),
-          ),
-        );
+        ),
+      );
 
       case PackActivated(:final pack):
         _snack('Audiopack "${pack.name}" aktiviert.');
@@ -195,40 +182,22 @@ class _HomePageState extends State<HomePage> {
     }
   }
 
-  Future<void> _scanAudiopack() async {
-    final result = await Navigator.push<String>(
-      context,
-      MaterialPageRoute(builder: (_) => const ScannerPage()),
-    );
-
-    if (result == null || !mounted) return;
-
-    await _processUrl(result);
-  }
-
   Future<void> _openSettings() async {
     await Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => SettingsPage(
-          prefs: widget.prefs,
-          mediaSourceRepository: widget.mediaSourceRepository,
-          createAudioSourcesPage: () => widget.createAudioSourcesPage(
-            onScanAudiopack: _scanAudiopack,
-          ),
-        ),
+        builder: (_) => widget.createSettingsPage(),
       ),
     );
 
     if (mounted) {
-      await _loadMediaSource();
+      await _loadAudioSources();
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final hasRoot = _mediaRoot.isNotEmpty;
 
     if (_isInstallingPack) {
       return Scaffold(
@@ -284,19 +253,19 @@ class _HomePageState extends State<HomePage> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(
-                    hasRoot ? Icons.folder_rounded : Icons.folder_off,
+                    _hasActiveSources ? Icons.folder_rounded : Icons.folder_off,
                     size: 16,
-                    color: hasRoot ? Colors.green : Colors.orange,
+                    color: _hasActiveSources ? Colors.green : Colors.orange,
                   ),
                   const SizedBox(width: 6),
                   Flexible(
                     child: Text(
-                      hasRoot
-                          ? _mediaSourceName ?? path.basename(_mediaRoot)
+                      _hasActiveSources
+                          ? _activeSourceNames.join(', ')
                           : 'No media source configured',
                       key: const Key('mediaFolderText'),
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: hasRoot ? Colors.green : Colors.orange,
+                        color: _hasActiveSources ? Colors.green : Colors.orange,
                       ),
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -327,7 +296,7 @@ class _HomePageState extends State<HomePage> {
                   ),
                 ),
               ),
-              if (!hasRoot) ...[
+              if (!_hasActiveSources) ...[
                 const SizedBox(height: 16),
                 SizedBox(
                   width: double.infinity,

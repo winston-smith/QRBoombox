@@ -13,6 +13,11 @@ import 'package:qr_jukebox/app/fullscreen_cover.dart';
 import 'package:qr_jukebox/utils/formatting.dart';
 import 'package:qr_jukebox/screens/scanner_page.dart';
 
+typedef PlayerPageFactory = Widget Function({
+  required File file,
+  required String trackId,
+  String? gameName,
+});
 
 class PlayerPage extends StatefulWidget {
   final File file;
