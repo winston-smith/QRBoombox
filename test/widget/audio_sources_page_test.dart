@@ -48,8 +48,11 @@ void main() {
         addCustomDirectory: addDirectory,
         removeCustomDirectory: removeDirectory,
         removeInstalledPack: removePack,
-        onScanAudiopack: () async {
+        scanAudiopack: (_) async => 'test-url',
+        onAudiopackScanned: (url, onInstallationChanged) async {
           scanCalls++;
+          onInstallationChanged(true);
+          onInstallationChanged(false);
         },
         pickDirectory: pickDirectory ?? () async {
           pickerCalls++;

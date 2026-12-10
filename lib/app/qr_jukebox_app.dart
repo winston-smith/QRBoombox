@@ -191,16 +191,15 @@ class QRJukeboxAppState extends State<QRJukeboxApp> {
     );
   }
 
-  Future<void> _scanAudiopack() async {
-    final result = await Navigator.push<String>(
-      context,
-      MaterialPageRoute(builder: (_) => const ScannerPage()),
-    );
-
-    if (result == null || !mounted) return;
-
+  Future<void> _processAudiopackScan(
+    String url,
+    void Function(bool isInstalling) onInstallationChanged,
+  ) async {
     try {
-      final outcome = await _processScannedUrlUseCase.execute(result);
+      final outcome = await _processScannedUrlUseCase.execute(
+        url,
+        onPackInstallationChanged: onInstallationChanged,
+      );
 
       if (!mounted) return;
 
@@ -222,8 +221,12 @@ class QRJukeboxAppState extends State<QRJukeboxApp> {
       if (!mounted) return;
 
       _scaffoldMessengerKey.currentState?.showSnackBar(
-        SnackBar(content: Text('Audiopack konnte nicht installiert werden: $error')),
+        SnackBar(
+          content: Text('Audiopack konnte nicht installiert werden: $error'),
+        ),
       );
+    } finally {
+      onInstallationChanged(false);
     }
   }
 
@@ -311,7 +314,13 @@ class QRJukeboxAppState extends State<QRJukeboxApp> {
                 addCustomDirectory: _addCustomDirectoryUseCase,
                 removeCustomDirectory: _removeCustomDirectoryUseCase,
                 removeInstalledPack: _removeInstalledPackUseCase,
-                onScanAudiopack: _scanAudiopack,
+                scanAudiopack: (context) => Navigator.push<String>(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const ScannerPage(),
+                  ),
+                ),
+                onAudiopackScanned: _processAudiopackScan,
                 // ignore: deprecated_member_use
                 pickDirectory: () => FilePicker.getDirectoryPath(),
                 prefs: widget.prefs,

@@ -8,6 +8,8 @@ import 'package:qr_jukebox/application/use_cases/remove_installed_pack_use_case.
 import 'package:qr_jukebox/domain/entities/media_source.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+typedef AudioSourcesPageFactory = Widget Function();
+
 class AudioSourcesPage extends StatefulWidget {
   final LoadAudioSourcesUseCase loadAudioSources;
   final ActivateMediaSourceUseCase activateMediaSource;
@@ -16,8 +18,13 @@ class AudioSourcesPage extends StatefulWidget {
   final RemoveCustomDirectoryUseCase removeCustomDirectory;
   final RemoveInstalledPackUseCase removeInstalledPack;
 
+  final Future<String?> Function(BuildContext context) scanAudiopack;
+
   /// Opens the existing QR scanner and returns when the scanner flow finishes.
-  final Future<void> Function() onScanAudiopack;
+  final Future<void> Function(
+    String url,
+    void Function(bool isInstalling) onInstallationChanged,
+  ) onAudiopackScanned;
 
   /// Opens the platform directory picker and returns the selected path.
   /// Returns null when the user cancels.
@@ -33,7 +40,8 @@ class AudioSourcesPage extends StatefulWidget {
     required this.addCustomDirectory,
     required this.removeCustomDirectory,
     required this.removeInstalledPack,
-    required this.onScanAudiopack,
+    required this.scanAudiopack,
+    required this.onAudiopackScanned,
     required this.pickDirectory,
     required this.prefs,
   });
@@ -45,6 +53,7 @@ class AudioSourcesPage extends StatefulWidget {
 class _AudioSourcesPageState extends State<AudioSourcesPage> {
   late Future<AudioSources> _audioSources;
   static const _showFolderStructureKey = 'showFolderStructure';
+  bool _isInstallingPack = false;
 
   @override
   void initState() {
@@ -149,11 +158,33 @@ class _AudioSourcesPageState extends State<AudioSourcesPage> {
   }
 
   Future<void> _scanAudiopack() async {
+    final result = await widget.scanAudiopack(context);
+
+    if (!mounted || result == null) return;
+
     try {
-      await widget.onScanAudiopack();
-      if (mounted) await _refresh();
+      await widget.onAudiopackScanned(
+        result,
+        (isInstalling) {
+          if (mounted) {
+            setState(() {
+              _isInstallingPack = isInstalling;
+            });
+          }
+        },
+      );
+
+      if (mounted) {
+        await _refresh();
+      }
     } catch (error) {
       _showError('Could not scan audio pack', error);
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isInstallingPack = false;
+        });
+      }
     }
   }
 
@@ -239,6 +270,23 @@ class _AudioSourcesPageState extends State<AudioSourcesPage> {
 
   @override
   Widget build(BuildContext context) {
+
+    if (_isInstallingPack) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Installing pack')),
+        body: const Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              CircularProgressIndicator(),
+              SizedBox(height: 16),
+              Text('Downloading and installing pack...'),
+            ],
+          ),
+        ),
+      );
+    }
+
     return Scaffold(
       appBar: AppBar(title: const Text('Audio Sources')),
       body: FutureBuilder<AudioSources>(

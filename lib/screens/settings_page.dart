@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:qr_jukebox/screens/audio_sources_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
@@ -10,7 +11,7 @@ typedef SettingsPageFactory = Widget Function();
 
 class SettingsPage extends StatefulWidget {
   final SharedPreferences prefs;
-  final Widget Function() createAudioSourcesPage;
+  final AudioSourcesPageFactory createAudioSourcesPage;
 
   const SettingsPage({
     super.key,
