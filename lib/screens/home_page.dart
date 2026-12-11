@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:qr_jukebox/application/use_cases/load_audio_sources_use_case.dart';
 import 'package:qr_jukebox/application/use_cases/process_scanned_url_use_case.dart';
 import 'package:qr_jukebox/domain/entities/media_source.dart';
+import 'package:qr_jukebox/screens/audio_sources_page.dart';
 import 'package:qr_jukebox/screens/settings_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:path/path.dart' as path;
@@ -15,6 +16,7 @@ class HomePage extends StatefulWidget {
   final ProcessScannedUrlUseCase processScannedUrlUseCase;
   final SettingsPageFactory createSettingsPage;
   final PlayerPageFactory createPlayerPage;
+  final AudioSourcesPageFactory createAudioSourcesPage;
 
   const HomePage({
     super.key,
@@ -23,6 +25,7 @@ class HomePage extends StatefulWidget {
     required this.processScannedUrlUseCase,
     required this.createSettingsPage,
     required this.createPlayerPage,
+    required this.createAudioSourcesPage,
   });
 
   @override
@@ -195,6 +198,19 @@ class _HomePageState extends State<HomePage> {
     }
   }
 
+  Future<void> _openAudioSources() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => widget.createAudioSourcesPage(),
+      ),
+    );
+
+    if (mounted) {
+      await _loadAudioSources();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
@@ -301,9 +317,9 @@ class _HomePageState extends State<HomePage> {
                 SizedBox(
                   width: double.infinity,
                   child: OutlinedButton.icon(
-                    onPressed: _openSettings,
+                    onPressed: _openAudioSources,
                     icon: const Icon(Icons.folder_open),
-                    label: const Text('Setup Media Folder'),
+                    label: const Text('Setup Audio Sources'),
                     style: OutlinedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 16),
                       foregroundColor: Colors.orange,

@@ -287,8 +287,13 @@ class _AudioSourcesPageState extends State<AudioSourcesPage> {
       );
     }
 
+    final cs = Theme.of(context).colorScheme;
     return Scaffold(
-      appBar: AppBar(title: const Text('Audio Sources')),
+      appBar: AppBar(
+        backgroundColor: cs.primaryContainer,
+        foregroundColor: cs.onPrimaryContainer,
+        title: const Text('Audio Sources'),
+      ),
       body: FutureBuilder<AudioSources>(
         future: _audioSources,
         builder: (context, snapshot) {

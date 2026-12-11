@@ -286,6 +286,42 @@ class QRJukeboxAppState extends State<QRJukeboxApp> {
           surfaceContainerHighest: const Color(0xFF242424),
         );
 
+        PlayerPage createPlayerPage({
+          required file,
+          required trackId,
+          gameName,
+        }) => PlayerPage(
+          file: file,
+          prefs: widget.prefs,
+          processScannedUrlUseCase: _processScannedUrlUseCase,
+          trackId: trackId,
+          gameName: gameName,
+        );
+
+        AudioSourcesPage createAudioSourcesPage() => AudioSourcesPage(
+          loadAudioSources: _loadAudioSourcesUseCase,
+          activateMediaSource: _activateMediaSourceUseCase,
+          deactivateMediaSource: _deactivateMediaSourceUseCase,
+          addCustomDirectory: _addCustomDirectoryUseCase,
+          removeCustomDirectory: _removeCustomDirectoryUseCase,
+          removeInstalledPack: _removeInstalledPackUseCase,
+          scanAudiopack: (context) => Navigator.push<String>(
+            context,
+            MaterialPageRoute(
+              builder: (_) => const ScannerPage(),
+            ),
+          ),
+          onAudiopackScanned: _processAudiopackScan,
+          // ignore: deprecated_member_use
+          pickDirectory: () => FilePicker.getDirectoryPath(),
+          prefs: widget.prefs,
+        );
+
+        SettingsPage createSettingsPage() => SettingsPage(
+          prefs: widget.prefs,
+          createAudioSourcesPage: createAudioSourcesPage,
+        );
+
         return MaterialApp(
           title: 'QR Jukebox',
           debugShowCheckedModeBanner: false,
@@ -305,38 +341,9 @@ class QRJukeboxAppState extends State<QRJukeboxApp> {
             prefs: widget.prefs,
             processScannedUrlUseCase: _processScannedUrlUseCase,
             loadAudioSourcesUseCase: _loadAudioSourcesUseCase,
-            createSettingsPage: () => SettingsPage(
-              prefs: widget.prefs,
-              createAudioSourcesPage: () => AudioSourcesPage(
-                loadAudioSources: _loadAudioSourcesUseCase,
-                activateMediaSource: _activateMediaSourceUseCase,
-                deactivateMediaSource: _deactivateMediaSourceUseCase,
-                addCustomDirectory: _addCustomDirectoryUseCase,
-                removeCustomDirectory: _removeCustomDirectoryUseCase,
-                removeInstalledPack: _removeInstalledPackUseCase,
-                scanAudiopack: (context) => Navigator.push<String>(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => const ScannerPage(),
-                  ),
-                ),
-                onAudiopackScanned: _processAudiopackScan,
-                // ignore: deprecated_member_use
-                pickDirectory: () => FilePicker.getDirectoryPath(),
-                prefs: widget.prefs,
-              ),
-            ),
-            createPlayerPage: ({
-              required file,
-              required trackId,
-              gameName,
-            }) => PlayerPage(
-              file: file,
-              prefs: widget.prefs,
-              processScannedUrlUseCase: _processScannedUrlUseCase,
-              trackId: trackId,
-              gameName: gameName,
-            ),
+            createSettingsPage: createSettingsPage,
+            createPlayerPage: createPlayerPage,
+            createAudioSourcesPage: createAudioSourcesPage,
           ),
         );
       },
